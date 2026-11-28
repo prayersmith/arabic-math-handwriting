@@ -40,6 +40,12 @@ select{width:100%;font-family:inherit;font-size:14px;padding:8px;border-radius:1
 .sym.pop{animation:pop .5s ease}
 @keyframes pop{0%{transform:scale(1.5);color:var(--ok)}100%{transform:scale(1)}}
 .ask{font-size:12px;color:var(--acc);font-weight:700}
+#tsym{border:3px solid var(--acc2);border-radius:16px;padding:6px 12px;background:#fff3ea;animation:glowp 2.2s ease-in-out infinite}
+@keyframes glowp{0%,100%{box-shadow:0 0 0 0 rgba(180,87,42,.45)}50%{box-shadow:0 0 14px 5px rgba(180,87,42,.35)}}
+#spot.glow{animation:spotg 1s ease-in-out infinite}
+@keyframes spotg{0%,100%{border-color:#ffb703;box-shadow:0 0 0 9999px rgba(29,42,51,.72),0 0 0 0 rgba(255,183,3,.9)}50%{border-color:#fff;box-shadow:0 0 0 9999px rgba(29,42,51,.72),0 0 24px 10px rgba(255,183,3,.85)}}
+#arrow{position:fixed;z-index:23;display:none;font-size:34px;line-height:1;color:#ffb703;text-shadow:0 2px 6px rgba(0,0,0,.55);animation:bob .8s ease-in-out infinite;pointer-events:none}
+@keyframes bob{50%{transform:translateY(-8px)}}
 #tourblock{position:fixed;inset:0;z-index:20;display:none}
 #spot{position:fixed;z-index:21;border:3px solid #ffb703;border-radius:14px;box-shadow:0 0 0 9999px rgba(29,42,51,.72);pointer-events:none;transition:all .25s;display:none}
 #tip{position:fixed;z-index:22;background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);display:none;width:min(340px,calc(100vw - 24px))}
@@ -90,6 +96,7 @@ select{width:100%;font-family:inherit;font-size:14px;padding:8px;border-radius:1
 </main>
 <div id="tourblock"></div>
 <div id="spot"></div>
+<div id="arrow">▲</div>
 <div id="tip" role="dialog" aria-live="polite">
   <div class="tn" id="tn"></div>
   <h3 id="th"></h3>
@@ -159,7 +166,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 // ---- UI ----
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1600)}
 function select(i){idx=i;strokes=[];cur=null;render();draw();pulse()}
-function pulse(){const e=$('#tsym');e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
+function pulse(){const e=$('#tsym');e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');clearTimeout(pulse.h);pulse.h=setTimeout(()=>e.classList.remove('pop'),700)}
 let gcounts=null,gTotal=0,gWriters=0;
 const cnt=s=>gcounts?(gcounts[s]||0):(counts[s]||0);
 function showAll(){const e=document.getElementById('all');if(gcounts){e.style.display='';e.textContent='مجموع الجميع: '+ad(gTotal)+' عينة من '+ad(gWriters)+' كاتب'}}
@@ -218,7 +225,7 @@ async function loadStats(){try{const r=await fetch(ENDPOINT+'?stats=1');const j=
 loadStats();setInterval(loadStats,120000);
 // ---- guided tour ----
 const STEPS=[
- {el:()=>[$('.target')],h:'الرمز المطلوب',t:'انظر أولاً إلى هذا الرمز. هو الرمز الذي ستكتبه الآن، والصفحة هي التي تختاره وليس أنت. ويتغير بعد كل حفظ، فتأكد منه قبل كل كتابة.'},
+ {el:()=>[$('#tsym')],h:'الرمز المطلوب',t:'انظر أولاً إلى الرمز الذي يشير إليه السهم. هو الرمز الذي ستكتبه الآن، والصفحة هي التي تختاره وليس أنت. ويتغير بعد كل حفظ، فتأكد منه قبل كل كتابة.'},
  {el:()=>[$('#cv')],h:'مكان الكتابة',t:'اكتب الرمز الذي رأيته وحده هنا، بإصبعك أو بالقلم أو بالفأرة، بحجم طبيعي في الوسط وبطريقتك المعتادة. لا تكتب كلمات ولا معادلات كاملة.'},
  {el:()=>[$('#save')],h:'الحفظ',t:'عندما ينتهي رسمك اضغط «حفظ والتالي». يُحفظ ما كتبته ويظهر الرمز التالي، فانظر إليه قبل أن تكتب من جديد.'},
  {el:()=>[$('#undo'),$('#clr')],h:'إن أخطأت',t:'«تراجع عن آخر خط» يمسح آخر خط فقط، و«مسح» يمسح كل ما في المربع. استخدمهما قبل الحفظ. وتستطيع اختيار رمز آخر بعينه من القوائم أسفل الصفحة.'}
@@ -231,7 +238,7 @@ function place(){
   const r=rectOf(STEPS[si].el()),pad=6,vw=window.innerWidth,vh=window.innerHeight;
   spot.style.left=(r.x0-pad)+'px';spot.style.top=(r.y0-pad)+'px';spot.style.width=(r.x1-r.x0+2*pad)+'px';spot.style.height=(r.y1-r.y0+2*pad)+'px';
   const w=tip.offsetWidth,h=tip.offsetHeight;
-  let top=r.y1+pad+12;if(top+h>vh-8){top=r.y0-pad-12-h;if(top<8)top=Math.max(8,vh-h-8)}
+  const ar=si===0?34:0,arw=$('#arrow');if(ar){arw.style.display='block';arw.style.left=((r.x0+r.x1)/2-12)+'px';arw.style.top=(r.y1+pad+2)+'px'}else arw.style.display='none';spot.classList.toggle('glow',si===0);let top=r.y1+pad+12+ar;if(top+h>vh-8){top=r.y0-pad-12-h;if(top<8)top=Math.max(8,vh-h-8)}
   let left=(r.x0+r.x1)/2-w/2;left=Math.max(8,Math.min(vw-w-8,left));
   tip.style.top=top+'px';tip.style.left=left+'px';
 }
@@ -245,7 +252,7 @@ function showStep(i){
 }
 function startTour(){touring=true;blk.style.display='block';spot.style.display='block';tip.style.display='block';showStep(0)}
 function endTour(){
-  touring=false;blk.style.display='none';spot.style.display='none';tip.style.display='none';
+  touring=false;$('#arrow').style.display='none';blk.style.display='none';spot.style.display='none';tip.style.display='none';
   if($('#gnever').checked)lsSet('guideSeen',true);else lsSet('guideSeen',false);
   try{window.scrollTo(0,0)}catch(e){}
 }
