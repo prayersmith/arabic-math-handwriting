@@ -179,7 +179,8 @@ function render(){
     g.i.forEach(s=>{const k=ALL.findIndex(x=>x.s===s);const c=document.createElement('div');c.className='cell'+(k===idx?' cur':'')+(cnt(s)>=GOAL?' done':'');c.textContent=s;const sm=document.createElement('small');sm.textContent=ad(cnt(s));c.appendChild(sm);c.onclick=()=>select(k);gr.appendChild(c)});box.appendChild(gr)});
   $('#total').textContent=ad(today)+' عينة اليوم';
 }
-function nextIdx(){for(let k=1;k<=ALL.length;k++){const j=(idx+k)%ALL.length;if(cnt(ALL[j].s)<GOAL)return j}return (idx+1)%ALL.length}
+const TG=[80,60,80,40,25],HARD='ا١٠ظطنعخ';
+function nextIdx(){let best=-1,bs=1e9;for(let k=1;k<=ALL.length;k++){const j=(idx+k)%ALL.length,s=ALL[j].s,T=HARD.includes(s)?120:TG[ALL[j].gi];if(cnt(s)>=T)continue;const sc=cnt(s)/T+0.15*(counts[s]||0);if(sc<bs-1e-9){bs=sc;best=j}}return best<0?(idx+1)%ALL.length:best}
 $('#clr').onclick=()=>{strokes=[];cur=null;draw()};
 $('#undo').onclick=()=>{strokes.pop();draw()};
 $('#skip').onclick=()=>select((idx+1)%ALL.length);
@@ -221,7 +222,7 @@ setInterval(flush,30000);
 flush();
 window.addEventListener('resize',fit);
 // ---- global progress (all writers) ----
-async function loadStats(){try{const r=await fetch(ENDPOINT+'?stats=1');const j=await r.json();if(j&&j.ok){gcounts=j.perSym||{};gTotal=j.total||0;gWriters=j.writers||0;showAll();render()}}catch(e){}}
+async function loadStats(){try{const r=await fetch(ENDPOINT+'?stats=1');const j=await r.json();if(j&&j.ok){gcounts=j.perSym||{};gTotal=j.total||0;gWriters=j.writers||0;if(!loadStats.f&&!today&&!strokes.length)idx=nextIdx();loadStats.f=true;showAll();render()}}catch(e){}}
 loadStats();setInterval(loadStats,120000);
 // ---- guided tour ----
 const STEPS=[
