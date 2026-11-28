@@ -40,15 +40,16 @@ select{width:100%;font-family:inherit;font-size:14px;padding:8px;border-radius:1
 .sym.pop{animation:pop .5s ease}
 @keyframes pop{0%{transform:scale(1.5);color:var(--ok)}100%{transform:scale(1)}}
 .ask{font-size:12px;color:var(--acc);font-weight:700}
-#guide{position:fixed;inset:0;z-index:20;background:rgba(29,42,51,.62);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
-#guide.on{display:flex}
-#guide .box{background:var(--card);border-radius:18px;max-width:560px;width:100%;padding:16px 16px 14px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
-#guide h2{font-size:19px;margin:0 0 6px}
-#guide ol{margin:8px 0;padding-inline-start:22px;line-height:1.9;font-size:15px}
-#guide li{margin-bottom:4px}
-#guide .warnbox{background:#f6e6d9;border:1px solid #e6c7ad;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.8;margin:8px 0}
-#guide .ex{display:inline-block;font-family:'Aref Ruqaa','Cairo',serif;font-size:22px;color:var(--acc2);padding:0 6px}
-#guide .small{font-size:12.5px;color:var(--mut);line-height:1.8}
+#tourblock{position:fixed;inset:0;z-index:20;display:none}
+#spot{position:fixed;z-index:21;border:3px solid #ffb703;border-radius:14px;box-shadow:0 0 0 9999px rgba(29,42,51,.72);pointer-events:none;transition:all .25s;display:none}
+#tip{position:fixed;z-index:22;background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);display:none;width:min(340px,calc(100vw - 24px))}
+#tip h3{margin:0 0 4px;font-size:16px;color:var(--acc);font-family:'Reem Kufi','Cairo',sans-serif}
+#tip p{margin:0 0 8px;font-size:15px;line-height:1.8}
+#tip .tn{font-size:12px;color:var(--mut)}
+#tip .tb{display:flex;gap:8px;align-items:center;margin-top:6px}
+#tip .tb button{padding:7px 14px;font-size:14px}
+#tip .tb .skip{margin-inline-start:auto;border:0;background:none;color:var(--mut);font-size:12.5px;padding:4px;text-decoration:underline}
+#tip label{display:flex;gap:6px;align-items:center;font-size:12.5px;margin:4px 0 2px}
 #toast{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:90%;background:#1d2a33;color:#fff;padding:9px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:.95}
 </style>
@@ -87,24 +88,14 @@ select{width:100%;font-family:inherit;font-size:14px;padding:8px;border-radius:1
     </div>
   </section>
 </main>
-<div id="guide" role="dialog" aria-modal="true" aria-labelledby="gt">
-  <div class="box">
-    <h2 id="gt">مرحباً بك — كيف تُدخل العينة؟</h2>
-    <div class="warnbox"><b>المطلوب رمز واحد في كل مرة، وتحدده الصفحة لا أنت.</b> انظر دائماً إلى الرمز الكبير في أعلى المربع (مثل <span class="ex">س</span>) قبل أن تكتب، واكتب هذا الرمز بالذات. يتغير الرمز تلقائياً بعد كل «حفظ والتالي».</div>
-    <ol>
-      <li>انظر إلى <b>الرمز المطلوب</b> (الكبير بلون برتقالي، فوق المربع).</li>
-      <li>اكتب هذا الرمز وحده في المربع بإصبعك أو بالقلم أو بالفأرة، بحجم طبيعي في الوسط، وبطريقتك المعتادة في الكتابة.</li>
-      <li>اضغط <b>«حفظ والتالي»</b>. سيُحفظ ما كتبته وينتقل للرمز التالي، وتظهر رسالة بالرمز التالي.</li>
-      <li>أخطأت؟ استخدم <b>«تراجع عن آخر خط»</b> أو <b>«مسح»</b> قبل الحفظ. لا تكتب كلمات ولا معادلات كاملة.</li>
-      <li>تريد رمزاً بعينه؟ اضغط عليه من القوائم على الجانب (أو أسفل الصفحة في الهاتف). الأرقام الصغيرة تحت كل رمز تعني كم عينة جُمعت له.</li>
-      <li>لا يلزم إنهاء كل الرموز. حتى خمس دقائق تفيد، وكل رمز نحتاج منه نحو ٥٠ عينة من كتّاب مختلفين.</li>
-    </ol>
-    <div class="small">تُحفظ حركة القلم والرمز فقط، بلا أسماء ولا صور. العينات تُرسل تلقائياً. لا تُشرك طلاباً إلا بإذن المدرسة وأولياء الأمور.</div>
-    <div class="row" style="align-items:center">
-      <button class="pri" id="gok">فهمت، ابدأ</button>
-      <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;flex:1 1 180px"><input type="checkbox" id="gnever"> لا تُظهر هذه التعليمات عند الفتح مجدداً</label>
-    </div>
-  </div>
+<div id="tourblock"></div>
+<div id="spot"></div>
+<div id="tip" role="dialog" aria-live="polite">
+  <div class="tn" id="tn"></div>
+  <h3 id="th"></h3>
+  <p id="tp"></p>
+  <label id="tnl" style="display:none"><input type="checkbox" id="gnever"> لا تُظهر هذه الجولة عند الفتح مجدداً</label>
+  <div class="tb"><button id="tprev">السابق</button><button class="pri" id="tnext" style="flex:0 0 auto">التالي</button><button class="skip" id="tskip">تخطٍّ</button></div>
 </div>
 <div id="toast"></div>
 <script>
@@ -225,13 +216,45 @@ window.addEventListener('resize',fit);
 // ---- global progress (all writers) ----
 async function loadStats(){try{const r=await fetch(ENDPOINT+'?stats=1');const j=await r.json();if(j&&j.ok){gcounts=j.perSym||{};gTotal=j.total||0;gWriters=j.writers||0;showAll();render()}}catch(e){}}
 loadStats();setInterval(loadStats,120000);
-// ---- guide ----
-const guide=$('#guide');
-function showGuide(){guide.classList.add('on')}
-function hideGuide(){guide.classList.remove('on');if($('#gnever').checked)lsSet('guideSeen',true);else lsSet('guideSeen',false)}
-$('#gok').onclick=hideGuide;$('#help').onclick=showGuide;
-guide.addEventListener('click',e=>{if(e.target===guide)hideGuide()});
-if(!lsGet('guideSeen',false))showGuide();
+// ---- guided tour ----
+const STEPS=[
+ {el:()=>[$('.target')],h:'الرمز المطلوب',t:'انظر أولاً إلى هذا الرمز. هو الرمز الذي ستكتبه الآن، والصفحة هي التي تختاره وليس أنت. ويتغير بعد كل حفظ، فتأكد منه قبل كل كتابة.'},
+ {el:()=>[$('#cv')],h:'مكان الكتابة',t:'اكتب الرمز الذي رأيته وحده هنا، بإصبعك أو بالقلم أو بالفأرة، بحجم طبيعي في الوسط وبطريقتك المعتادة. لا تكتب كلمات ولا معادلات كاملة.'},
+ {el:()=>[$('#save')],h:'الحفظ',t:'عندما ينتهي رسمك اضغط «حفظ والتالي». يُحفظ ما كتبته ويظهر الرمز التالي، فانظر إليه قبل أن تكتب من جديد.'},
+ {el:()=>[$('#undo'),$('#clr')],h:'إن أخطأت',t:'«تراجع عن آخر خط» يمسح آخر خط فقط، و«مسح» يمسح كل ما في المربع. استخدمهما قبل الحفظ. وتستطيع اختيار رمز آخر بعينه من القوائم أسفل الصفحة.'}
+];
+let si=0,touring=false;
+const tip=$('#tip'),spot=$('#spot'),blk=$('#tourblock');
+function rectOf(els){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;els.forEach(e=>{const r=e.getBoundingClientRect();x0=Math.min(x0,r.left);y0=Math.min(y0,r.top);x1=Math.max(x1,r.right);y1=Math.max(y1,r.bottom)});return {x0,y0,x1,y1}}
+function place(){
+  if(!touring)return;
+  const r=rectOf(STEPS[si].el()),pad=6,vw=window.innerWidth,vh=window.innerHeight;
+  spot.style.left=(r.x0-pad)+'px';spot.style.top=(r.y0-pad)+'px';spot.style.width=(r.x1-r.x0+2*pad)+'px';spot.style.height=(r.y1-r.y0+2*pad)+'px';
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  let top=r.y1+pad+12;if(top+h>vh-8){top=r.y0-pad-12-h;if(top<8)top=Math.max(8,vh-h-8)}
+  let left=(r.x0+r.x1)/2-w/2;left=Math.max(8,Math.min(vw-w-8,left));
+  tip.style.top=top+'px';tip.style.left=left+'px';
+}
+function showStep(i){
+  si=i;const st=STEPS[i];
+  $('#tn').textContent='الخطوة '+ad(i+1)+' من '+ad(STEPS.length);$('#th').textContent=st.h;$('#tp').textContent=st.t;
+  $('#tprev').style.visibility=i?'visible':'hidden';
+  const last=i===STEPS.length-1;$('#tnext').textContent=last?'ابدأ الكتابة':'التالي';$('#tnl').style.display=last?'flex':'none';
+  try{st.el()[0].scrollIntoView({block:'center'})}catch(e){}
+  requestAnimationFrame(()=>{place();setTimeout(place,120)});
+}
+function startTour(){touring=true;blk.style.display='block';spot.style.display='block';tip.style.display='block';showStep(0)}
+function endTour(){
+  touring=false;blk.style.display='none';spot.style.display='none';tip.style.display='none';
+  if($('#gnever').checked)lsSet('guideSeen',true);else lsSet('guideSeen',false);
+  try{window.scrollTo(0,0)}catch(e){}
+}
+$('#tnext').onclick=()=>{if(si<STEPS.length-1)showStep(si+1);else endTour()};
+$('#tprev').onclick=()=>{if(si>0)showStep(si-1)};
+$('#tskip').onclick=endTour;
+$('#help').onclick=startTour;
+window.addEventListener('resize',place);window.addEventListener('scroll',place,true);
+if(!lsGet('guideSeen',false))setTimeout(startTour,350);
 render();fit();status();
 })();
 </script>
