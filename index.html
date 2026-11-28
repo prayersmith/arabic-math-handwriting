@@ -37,6 +37,18 @@ h2{font-family:'Reem Kufi','Cairo',sans-serif;font-size:16px;margin:14px 0 6px;c
 label{font-size:12px;color:var(--mut);display:block}
 select{width:100%;font-family:inherit;font-size:14px;padding:8px;border-radius:10px;border:1px solid var(--line);background:#fff}
 .note{font-size:12px;color:var(--mut);line-height:1.8;border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
+.sym.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(1.5);color:var(--ok)}100%{transform:scale(1)}}
+.ask{font-size:12px;color:var(--acc);font-weight:700}
+#guide{position:fixed;inset:0;z-index:20;background:rgba(29,42,51,.62);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
+#guide.on{display:flex}
+#guide .box{background:var(--card);border-radius:18px;max-width:560px;width:100%;padding:16px 16px 14px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#guide h2{font-size:19px;margin:0 0 6px}
+#guide ol{margin:8px 0;padding-inline-start:22px;line-height:1.9;font-size:15px}
+#guide li{margin-bottom:4px}
+#guide .warnbox{background:#f6e6d9;border:1px solid #e6c7ad;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.8;margin:8px 0}
+#guide .ex{display:inline-block;font-family:'Aref Ruqaa','Cairo',serif;font-size:22px;color:var(--acc2);padding:0 6px}
+#guide .small{font-size:12.5px;color:var(--mut);line-height:1.8}
 #toast{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:90%;background:#1d2a33;color:#fff;padding:9px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:.95}
 </style>
@@ -44,7 +56,7 @@ select{width:100%;font-family:inherit;font-size:14px;padding:8px;border-radius:1
 <body>
 <header>
   <div><h1>جمع عينات الكتابة اليدوية</h1><div style="font-size:12px;opacity:.75;margin-top:2px">مشروع أ. محمد حسن المتولي — السبورة الرياضية العربية</div></div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge" id="sync">محلي</span><span class="badge" id="all" style="display:none"></span><span class="badge" id="total">٠ عينة اليوم</span></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge" id="sync">محلي</span><span class="badge" id="all" style="display:none"></span><span class="badge" id="total">٠ عينة اليوم</span><button id="help" style="padding:3px 12px;font-size:12px;border-radius:99px">طريقة الاستخدام</button></div>
 </header>
 <main>
   <section class="card">
@@ -75,6 +87,25 @@ select{width:100%;font-family:inherit;font-size:14px;padding:8px;border-radius:1
     </div>
   </section>
 </main>
+<div id="guide" role="dialog" aria-modal="true" aria-labelledby="gt">
+  <div class="box">
+    <h2 id="gt">مرحباً بك — كيف تُدخل العينة؟</h2>
+    <div class="warnbox"><b>المطلوب رمز واحد في كل مرة، وتحدده الصفحة لا أنت.</b> انظر دائماً إلى الرمز الكبير في أعلى المربع (مثل <span class="ex">س</span>) قبل أن تكتب، واكتب هذا الرمز بالذات. يتغير الرمز تلقائياً بعد كل «حفظ والتالي».</div>
+    <ol>
+      <li>انظر إلى <b>الرمز المطلوب</b> (الكبير بلون برتقالي، فوق المربع).</li>
+      <li>اكتب هذا الرمز وحده في المربع بإصبعك أو بالقلم أو بالفأرة، بحجم طبيعي في الوسط، وبطريقتك المعتادة في الكتابة.</li>
+      <li>اضغط <b>«حفظ والتالي»</b>. سيُحفظ ما كتبته وينتقل للرمز التالي، وتظهر رسالة بالرمز التالي.</li>
+      <li>أخطأت؟ استخدم <b>«تراجع عن آخر خط»</b> أو <b>«مسح»</b> قبل الحفظ. لا تكتب كلمات ولا معادلات كاملة.</li>
+      <li>تريد رمزاً بعينه؟ اضغط عليه من القوائم على الجانب (أو أسفل الصفحة في الهاتف). الأرقام الصغيرة تحت كل رمز تعني كم عينة جُمعت له.</li>
+      <li>لا يلزم إنهاء كل الرموز. حتى خمس دقائق تفيد، وكل رمز نحتاج منه نحو ٥٠ عينة من كتّاب مختلفين.</li>
+    </ol>
+    <div class="small">تُحفظ حركة القلم والرمز فقط، بلا أسماء ولا صور. العينات تُرسل تلقائياً. لا تُشرك طلاباً إلا بإذن المدرسة وأولياء الأمور.</div>
+    <div class="row" style="align-items:center">
+      <button class="pri" id="gok">فهمت، ابدأ</button>
+      <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;flex:1 1 180px"><input type="checkbox" id="gnever"> لا تُظهر هذه التعليمات عند الفتح مجدداً</label>
+    </div>
+  </div>
+</div>
 <div id="toast"></div>
 <script>
 (function(){
@@ -136,13 +167,14 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 // ---- UI ----
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1600)}
-function select(i){idx=i;strokes=[];cur=null;render();draw()}
+function select(i){idx=i;strokes=[];cur=null;render();draw();pulse()}
+function pulse(){const e=$('#tsym');e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
 let gcounts=null,gTotal=0,gWriters=0;
 const cnt=s=>gcounts?(gcounts[s]||0):(counts[s]||0);
 function showAll(){const e=document.getElementById('all');if(gcounts){e.style.display='';e.textContent='مجموع الجميع: '+ad(gTotal)+' عينة من '+ad(gWriters)+' كاتب'}}
 function render(){
   const it=ALL[idx],n=cnt(it.s);
-  $('#tsym').textContent=it.s;$('#tname').textContent=(NAMES[it.s]||(/[٠-٩]/.test(it.s)?'رقم':'حرف'))+' — '+GROUPS[it.gi].n;
+  $('#tsym').textContent=it.s;$('#tname').textContent='اكتب هذا الرمز ← '+(NAMES[it.s]||(/[٠-٩]/.test(it.s)?'رقم':'حرف'))+' — '+GROUPS[it.gi].n;
   $('#pbar').style.width=Math.min(100,n/GOAL*100)+'%';$('#pcount').textContent=ad(n)+' من '+ad(GOAL);
   const box=$('#groups');box.textContent='';
   GROUPS.forEach((g,gi)=>{const h=document.createElement('h2');h.textContent=g.n;box.appendChild(h);const gr=document.createElement('div');gr.className='grid';
@@ -159,7 +191,7 @@ $('#save').onclick=()=>{
   const sample={sym:it.s,writer,role:$('#role').value,hand:$('#hand').value,dev:devType||'unknown',pen:penSeen,cssPx:Math.round(cv.getBoundingClientRect().width),ts:Date.now(),strokes};
   sample.id=writer+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   queue.push(sample);counts[it.s]=(counts[it.s]||0)+1;if(gcounts){gcounts[it.s]=(gcounts[it.s]||0)+1;gTotal++}today++;lsSet('cnt',counts);lsSet('queue',queue);
-  toast('تم الحفظ');flush();idx=nextIdx();strokes=[];cur=null;render();draw();
+  flush();idx=nextIdx();strokes=[];cur=null;render();draw();pulse();toast('تم الحفظ ✓ — الرمز التالي: '+ALL[idx].s);
 };
 $('#copy').onclick=async()=>{const t=JSON.stringify(queue);try{await navigator.clipboard.writeText(t);toast('نُسخت '+ad(queue.length)+' عينة')}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='width:100%;height:90px;margin-top:8px';$('#copy').parentNode.appendChild(ta);ta.select();toast('انسخ النص يدوياً')}};
 
@@ -193,6 +225,13 @@ window.addEventListener('resize',fit);
 // ---- global progress (all writers) ----
 async function loadStats(){try{const r=await fetch(ENDPOINT+'?stats=1');const j=await r.json();if(j&&j.ok){gcounts=j.perSym||{};gTotal=j.total||0;gWriters=j.writers||0;showAll();render()}}catch(e){}}
 loadStats();setInterval(loadStats,120000);
+// ---- guide ----
+const guide=$('#guide');
+function showGuide(){guide.classList.add('on')}
+function hideGuide(){guide.classList.remove('on');if($('#gnever').checked)lsSet('guideSeen',true);else lsSet('guideSeen',false)}
+$('#gok').onclick=hideGuide;$('#help').onclick=showGuide;
+guide.addEventListener('click',e=>{if(e.target===guide)hideGuide()});
+if(!lsGet('guideSeen',false))showGuide();
 render();fit();status();
 })();
 </script>
