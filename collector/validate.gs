@@ -48,7 +48,7 @@ function out(o){ return ContentService.createTextOutput(JSON.stringify(o)).setMi
 
 /* ---- Added: server-side validation and rate limiting ---- */
 const MAX_STROKES = 80, MAX_POINTS = 8000, MAX_BODY = 200000;
-const PER_WRITER_PER_HOUR = 400, GLOBAL_PER_MINUTE = 120;
+const PER_WRITER_PER_HOUR = 400, GLOBAL_PER_MINUTE = 400;
 const ALLOWED = new Set(
   ('٠١٢٣٤٥٦٧٨٩ + − × ÷ = < > ≤ ≥ ≠ ± ( ) / % ، . : ∞ √ ' +
    'س ص ع ف ل ك ن م ه و ي ا ب ج د ر ز ح ط ق ث ت خ ذ ش ض ظ غ ء ة ى ؤ ئ ' +
@@ -56,7 +56,8 @@ const ALLOWED = new Set(
 );
 function validateSample_(s) {
   if (!s || typeof s !== 'object') return 'bad payload';
-  if (typeof s.sym !== 'string' || !ALLOWED.has(s.sym)) return 'unknown symbol';
+  const isTxt = typeof s.sym === 'string' && s.sym.indexOf('TXT:') === 0 && s.sym.length > 6 && s.sym.length <= 130 && !/[\u0000-\u001f<>]/.test(s.sym);
+  if (typeof s.sym !== 'string' || !(ALLOWED.has(s.sym) || isTxt)) return 'unknown symbol';
   if (typeof s.writer !== 'string' || !/^[a-z0-9]{4,12}$/.test(s.writer)) return 'bad writer';
   if (typeof s.id !== 'string' || !/^[A-Za-z0-9-]{4,40}$/.test(s.id)) return 'bad id';
   if (typeof s.role !== 'string' || !/^[a-z]{1,20}$/.test(s.role)) return 'bad role';
@@ -64,18 +65,19 @@ function validateSample_(s) {
   if (['pen', 'touch', 'mouse', 'unknown'].indexOf(s.dev) < 0) return 'bad device';
   if (typeof s.pen !== 'boolean') return 'bad pen';
   if (typeof s.cssPx !== 'number' || typeof s.ts !== 'number') return 'bad numbers';
-  if (!Array.isArray(s.strokes) || s.strokes.length < 1 || s.strokes.length > MAX_STROKES) return 'bad strokes';
+  const maxS = isTxt ? 300 : MAX_STROKES, maxP = isTxt ? 20000 : MAX_POINTS;
+  if (!Array.isArray(s.strokes) || s.strokes.length < 1 || s.strokes.length > maxS) return 'bad strokes';
   let pts = 0;
   for (const st of s.strokes) {
     if (!Array.isArray(st) || st.length < 1) return 'bad stroke';
     pts += st.length;
-    if (pts > MAX_POINTS) return 'too many points';
+    if (pts > maxP) return 'too many points';
     for (const p of st) {
       if (!Array.isArray(p) || p.length < 3) return 'bad point';
       if (!(p[0] > -1 && p[0] < 2 && p[1] > -1 && p[1] < 2)) return 'point out of range';
     }
   }
-  if (JSON.stringify(s.strokes).length > MAX_BODY) return 'too large';
+  if (JSON.stringify(s.strokes).length > (isTxt ? 45000 : MAX_BODY)) return 'too large';
   return null;
 }
 // Call only while holding the script lock (doPost already does).
