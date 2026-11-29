@@ -62,6 +62,18 @@ select{width:100%;font-family:inherit;font-size:14px;padding:8px;border-radius:1
 #tip label{display:flex;gap:6px;align-items:center;font-size:12.5px;margin:4px 0 2px}
 #toast{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:90%;background:#1d2a33;color:#fff;padding:9px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:.95}
+.modes{display:flex;gap:6px;margin-bottom:10px;background:#efe7d8;padding:4px;border-radius:12px}
+.modes button{flex:1;padding:8px;border:0;background:transparent;font-weight:700;color:var(--mut)}
+.modes button.on{background:var(--acc);color:#fff}
+body.txt #tsym{font-family:'Cairo',sans-serif;font-size:22px;line-height:1.7;min-width:0;text-align:right;flex:1;animation:none;color:var(--ink);background:#fff8ef}
+body.txt .target{flex-direction:column-reverse;align-items:stretch}
+body.txt main{grid-template-columns:1fr}
+.slist{display:grid;gap:6px}
+.sl{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-size:15px;line-height:1.6}
+.sl.cur{border-color:var(--acc2);box-shadow:0 0 0 2px var(--acc2) inset}
+.sl.done{background:#e6efe9;border-color:#b7d3c3}
+.sl.done::after{content:' ✓';color:var(--ok);font-weight:700}
+.own{display:flex;gap:6px;margin-top:8px}.own input{flex:1;font-family:inherit;font-size:14px;padding:8px;border-radius:10px;border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -78,6 +90,7 @@ select{width:100%;font-family:inherit;font-size:14px;padding:8px;border-radius:1
     </div>
   </section>
   <section class="card">
+    <div class="modes" role="tablist"><button id="mSym" type="button" class="on">رموز</button><button id="mTxt" type="button">جمل عربية</button></div>
     <div class="target">
       <div><div class="tname" id="tname">&nbsp;</div><div class="prog"><i id="pbar"></i></div><div class="tname" id="pcount"></div></div>
       <div class="sym" id="tsym">؟</div>
@@ -89,7 +102,7 @@ select{width:100%;font-family:inherit;font-size:14px;padding:8px;border-radius:1
       <button id="clr">مسح</button>
       <button id="skip">تخطٍّ</button>
     </div>
-    <p class="hint">اكتب الرمز بيدك كما تكتبه عادةً على السبورة، بحجم طبيعي في وسط المربع، ولا تحاول تقليد شكل الرمز المعروض. اكتب كل نقطة أو خط كما تفعل عادةً، فترتيب الخطوط وسرعتها يُسجَّلان أيضاً.</p>
+    <p class="hint" id="hint">اكتب الرمز بيدك كما تكتبه عادةً على السبورة، بحجم طبيعي في وسط المربع، ولا تحاول تقليد شكل الرمز المعروض. اكتب كل نقطة أو خط كما تفعل عادةً، فترتيب الخطوط وسرعتها يُسجَّلان أيضاً.</p>
   </section>
   <section class="card">
     <div class="meta">
@@ -129,6 +142,7 @@ const GROUPS=[
  {n:'رموز هندسية وجبرية',i:['∠','∥','⊥','∴','∵','∈','∉','⊂','∪','∩','π','θ','Δ','→','⇒','⇔','°','′','∑','∫']}
 ];
 const NAMES={'+':'زائد','−':'ناقص','×':'ضرب','÷':'قسمة','=':'يساوي','<':'أصغر من','>':'أكبر من','≤':'أصغر من أو يساوي','≥':'أكبر من أو يساوي','≠':'لا يساوي','±':'زائد أو ناقص','(':'قوس الفتح','١':'الرقم واحد','٠':'الرقم صفر',')':'قوس الإغلاق','/':'شرطة مائلة','%':'نسبة مئوية','،':'فاصلة','.':'نقطة',':':'نقطتان','∞':'ما لا نهاية','√':'جذر','∠':'زاوية','∥':'يوازي','⊥':'عمودي','∴':'إذن','∵':'لأن','∈':'ينتمي','∉':'لا ينتمي','⊂':'مجموعة جزئية','∪':'اتحاد','∩':'تقاطع','π':'باي','θ':'ثيتا','Δ':'دلتا','→':'سهم','⇒':'يؤدي إلى','⇔':'يكافئ','°':'درجة','′':'شرطة صغيرة','∑':'مجموع','∫':'تكامل'};
+const SENT=["الزاوية القائمة قياسها تسعون درجة", "مجموع زوايا المثلث يساوي مئة وثمانين درجة", "نحل المعادلة لإيجاد قيمة المجهول", "الكسر العشري يمكن كتابته على صورة كسر اعتيادي", "مساحة المستطيل تساوي الطول في العرض", "نضرب طرفي المعادلة في العدد نفسه", "المحيط هو مجموع أطوال أضلاع الشكل", "الجذر التربيعي لتسعة يساوي ثلاثة", "نرسم المستقيم العمودي على القطعة من منتصفها", "ما قيمة س التي تحقق المعادلة", "اكتب الناتج في أبسط صورة", "نوجد الوسيط والمنوال والمتوسط الحسابي", "الدالة الخطية تمثل بخط مستقيم", "نطبق نظرية فيثاغورس في المثلث القائم", "المضلع التكراري يوضح توزيع البيانات", "احسب حجم الأسطوانة بدلالة نصف القطر", "التقدير يعطينا قيمة قريبة من الناتج", "نكتب الأعداد من الأكبر إلى الأصغر", "الأعداد النسبية تشمل الصحيحة والكسرية", "ارسم الشكل ثم حدد عليه المعطيات", "في الصف التاسع ندرس الهندسة والجبر", "يا أبنائي راجعوا الدرس قبل الاختبار", "أحسنت يا بطل إجابتك صحيحة", "اكتبوا الواجب في دفاتركم", "موعد الاختبار القصير يوم الأحد القادم", "الكويت دولة عربية تقع في شمال غرب الخليج العربي", "عاصمة الكويت هي مدينة الكويت", "يحتفل الشعب الكويتي باليوم الوطني في الخامس والعشرين من فبراير", "نهر النيل أطول أنهار أفريقيا", "اللغة العربية لغة القرآن الكريم", "الشمس تشرق من الشرق وتغرب من الغرب", "الماء ضروري لحياة الإنسان والحيوان والنبات", "قرأت كتاباً مفيداً عن تاريخ الحضارة الإسلامية", "نحافظ على نظافة مدرستنا وصفنا", "جاء الطالب إلى المدرسة مبكراً", "العلم نور والجهل ظلام", "من جد وجد ومن زرع حصد", "الصدق منجاة والكذب مهلكة", "خرج الأولاد إلى الحديقة بعد الظهر", "سافر والدي إلى مدينة جدة لزيارة أقاربه", "يتكون الجسم من خلايا كثيرة", "تدور الأرض حول الشمس في سنة كاملة", "الخليج العربي غني بالنفط والثروات البحرية", "ذهبت مع أصدقائي إلى المكتبة العامة", "الوقت كالسيف إن لم تقطعه قطعك", "خمسة وعشرون زائد سبعة عشر يساوي اثنين وأربعين", "كتب المعلم المسألة على السبورة", "يجب أن نحترم المعلم والزملاء", "في هذا الدرس نتعلم كيف نحسب المساحة", "ما العدد الذي إذا ضرب في نفسه أعطى ستة عشر", "بعد انتهاء الحصة خرج الطلاب إلى الساحة", "ضع علامة صح أمام العبارة الصحيحة", "أكمل الجملة بما يناسبها من الكلمات", "الطقس اليوم حار والرطوبة مرتفعة", "شكراً لكم على حسن استماعكم وانتباهكم", "نسأل الله لكم التوفيق والنجاح", "يعيش الجمل في الصحراء ويتحمل العطش والحر", "زرنا متحف الكويت الوطني في رحلة مدرسية"];
 const ALL=[];GROUPS.forEach((g,gi)=>g.i.forEach(s=>ALL.push({s,gi})));
 const AR='٠١٢٣٤٥٦٧٨٩';const ad=n=>String(n).replace(/\d/g,d=>AR[d]);
 
@@ -144,14 +158,17 @@ $('#role').onchange=e=>lsSet('role',e.target.value);$('#hand').onchange=e=>lsSet
 
 // ---- state ----
 let idx=0,strokes=[],cur=null,t0=0,penSeen=false,devType='';
+const HINT0=document.getElementById('hint').textContent;
+let mode=lsGet('mode','sym'),tq=lsGet('tqueue',[]),tdone=lsGet('tdone',{}),sentNow=null,gSent=0;
 const cv=$('#cv'),ctx=cv.getContext('2d');
-function fit(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*d);ctx.setTransform(d,0,0,d,0,0);draw()}
+function cvH(w){return mode==='txt'?Math.round(Math.min(w*.6,Math.max(170,w/3))):w}
+function fit(){cv.style.aspectRatio='auto';const r0=cv.getBoundingClientRect();cv.style.height=cvH(r0.width)+'px';const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw()}
 function draw(){
-  const w=cv.getBoundingClientRect().width;ctx.clearRect(0,0,w,w);
+  const R0=cv.getBoundingClientRect(),w=R0.width,hh=R0.height;ctx.clearRect(0,0,w,hh);
   ctx.save();ctx.strokeStyle='#e8dfcb';ctx.lineWidth=1;ctx.setLineDash([5,5]);
-  ctx.strokeRect(w*.12,w*.12,w*.76,w*.76);ctx.beginPath();ctx.moveTo(w*.12,w*.62);ctx.lineTo(w*.88,w*.62);ctx.stroke();ctx.restore();
+  if(mode==='txt'){ctx.beginPath();ctx.moveTo(w*.03,hh*.66);ctx.lineTo(w*.97,hh*.66);ctx.stroke()}else{ctx.strokeRect(w*.12,w*.12,w*.76,w*.76);ctx.beginPath();ctx.moveTo(w*.12,w*.62);ctx.lineTo(w*.88,w*.62);ctx.stroke()}ctx.restore();
   ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#14232b';ctx.fillStyle='#14232b';
-  const lw=Math.max(3,w/95);
+  const lw=mode==='txt'?Math.max(2.5,w/260):Math.max(3,w/95);
   const all=cur?strokes.concat([cur]):strokes;
   for(const st of all){
     if(!st.length)continue;
@@ -161,7 +178,7 @@ function draw(){
     const l=st[st.length-1];ctx.lineTo(l[0]*w,l[1]*w);ctx.stroke();
   }
 }
-function add(e){const r=cv.getBoundingClientRect();cur.push([+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.height).toFixed(4),Math.max(0,Math.round(e.timeStamp-t0)),+(e.pressure||0).toFixed(2)])}
+function add(e){const r=cv.getBoundingClientRect();cur.push([+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.width).toFixed(4),Math.max(0,Math.round(e.timeStamp-t0)),+(e.pressure||0).toFixed(2)])}
 cv.addEventListener('pointerdown',e=>{
   if(e.pointerType==='pen')penSeen=true;
   if(e.pointerType==='touch'&&penSeen&&$('#palm').checked)return;
@@ -181,7 +198,22 @@ function pulse(){const e=$('#tsym');e.classList.remove('pop');void e.offsetWidth
 let gcounts=null,gTotal=0,gWriters=0;
 const cnt=s=>gcounts?(gcounts[s]||0):(counts[s]||0);
 function showAll(){const e=document.getElementById('all');if(gcounts){e.style.display='';e.textContent='مجموع الجميع: '+ad(gTotal)+' عينة من '+ad(gWriters)+' كاتب'}}
+function nextSent(){const k=SENT.findIndex(x=>!tdone[x]&&x!==sentNow);return k<0?SENT[Math.floor(Math.random()*SENT.length)]:SENT[k]}
+function renderTxt(){
+  if(!sentNow)sentNow=nextSent();
+  $('#tsym').textContent=sentNow;$('#tname').textContent='اكتب هذه الجملة بخطك العادي — جمل عربية';
+  const nd=Object.keys(tdone).length;$('#pbar').style.width=Math.min(100,nd/SENT.length*100)+'%';$('#pcount').textContent='كتبتَ '+ad(nd)+' جملة'+(gSent?' — مجموع الجميع '+ad(gSent):'');
+  $('#hint').textContent='اكتب الجملة بخطك الطبيعي كما تكتب على السبورة أو في الدفتر، كلمةً بعد كلمة. إن لم تتسع في سطر واحد فأكملها في سطر ثانٍ تحته. لا تحاول تحسين خطك.';
+  const box=$('#groups');box.textContent='';const h=document.createElement('h2');h.textContent='جمل للكتابة (اختر أي جملة)';box.appendChild(h);
+  const own=document.createElement('div');own.className='own';own.innerHTML='<input id="ownIn" placeholder="أو اكتب هنا جملة من عندك ثم اضغط «استعمل»"><button type="button" id="ownGo">استعمل</button>';box.appendChild(own);
+  own.querySelector('#ownGo').onclick=()=>{const v=own.querySelector('#ownIn').value.trim().replace(/\s+/g,' ');if(v.length<3||v.length>120){toast('اكتب جملة قصيرة مفهومة');return}sentNow=v;strokes=[];cur=null;render();draw();window.scrollTo({top:0,behavior:'smooth'})};
+  const l=document.createElement('div');l.className='slist';
+  SENT.forEach(x=>{const c=document.createElement('div');c.className='sl'+(x===sentNow?' cur':'')+(tdone[x]?' done':'');c.textContent=x;c.onclick=()=>{sentNow=x;strokes=[];cur=null;render();draw();window.scrollTo({top:0,behavior:'smooth'})};l.appendChild(c)});
+  box.appendChild(l);$('#total').textContent=ad(today)+' عينة اليوم';
+}
+function setMode(m){mode=m;lsSet('mode',m);document.body.classList.toggle('txt',m==='txt');$('#mSym').classList.toggle('on',m!=='txt');$('#mTxt').classList.toggle('on',m==='txt');strokes=[];cur=null;if(m!=='txt')$('#hint').textContent=HINT0;render();fit()}
 function render(){
+  if(mode==='txt')return renderTxt();
   const it=ALL[idx],n=cnt(it.s);
   $('#tsym').textContent=it.s;$('#tname').textContent='اكتب هذا الرمز ← '+(NAMES[it.s]||(/[٠-٩]/.test(it.s)?'رقم':'حرف'))+' — '+GROUPS[it.gi].n;
   $('#pbar').style.width=Math.min(100,n/GOAL*100)+'%';$('#pcount').textContent=ad(n)+' من '+ad(GOAL);
@@ -194,8 +226,18 @@ const TG=[80,60,80,40,25],HARD='ا١٠ظطنعخ';
 function nextIdx(){let best=-1,bs=1e9;for(let k=1;k<=ALL.length;k++){const j=(idx+k)%ALL.length,s=ALL[j].s,T=HARD.includes(s)?120:TG[ALL[j].gi];if(cnt(s)>=T)continue;const sc=cnt(s)/T+0.15*(counts[s]||0);if(sc<bs-1e-9){bs=sc;best=j}}return best<0?(idx+1)%ALL.length:best}
 $('#clr').onclick=()=>{strokes=[];cur=null;draw()};
 $('#undo').onclick=()=>{strokes.pop();draw()};
-$('#skip').onclick=()=>select((idx+1)%ALL.length);
+$('#skip').onclick=()=>{if(mode==='txt'){sentNow=nextSent();strokes=[];cur=null;render();draw();return}select((idx+1)%ALL.length)};
 $('#save').onclick=()=>{
+  if(mode==='txt'){
+    if(!strokes.length){toast('اكتب الجملة أولاً');return}
+    let st=strokes.map(a=>a.map(p=>[+p[0].toFixed(3),+p[1].toFixed(3),p[2]]));
+    while(JSON.stringify(st).length>40000)st=st.map(a=>a.length>4?a.filter((p,i)=>i%2===0||i===a.length-1):a);
+    const R1=cv.getBoundingClientRect();
+    const smp={sym:'TXT:'+sentNow,kind:'text',text:sentNow,writer,role:$('#role').value,hand:$('#hand').value,dev:devType||'unknown',pen:penSeen,cssPx:Math.round(R1.width),cssH:Math.round(R1.height),ts:Date.now(),strokes:st};
+    smp.id=writer+'-t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    tq.push(smp);lsSet('tqueue',tq);tdone[sentNow]=1;lsSet('tdone',tdone);today++;gSent&&gSent++;
+    flush();sentNow=nextSent();strokes=[];cur=null;render();draw();toast('تم الحفظ ✓ — الجملة التالية');return;
+  }
   if(!strokes.length){toast('اكتب الرمز أولاً');return}
   const it=ALL[idx];
   const sample={sym:it.s,writer,role:$('#role').value,hand:$('#hand').value,dev:devType||'unknown',pen:penSeen,cssPx:Math.round(cv.getBoundingClientRect().width),ts:Date.now(),strokes};
@@ -203,13 +245,16 @@ $('#save').onclick=()=>{
   queue.push(sample);counts[it.s]=(counts[it.s]||0)+1;if(gcounts){gcounts[it.s]=(gcounts[it.s]||0)+1;gTotal++}today++;lsSet('cnt',counts);lsSet('queue',queue);
   flush();idx=nextIdx();strokes=[];cur=null;render();draw();pulse();toast('تم الحفظ ✓ — الرمز التالي: '+ALL[idx].s);
 };
-$('#copy').onclick=async()=>{const t=JSON.stringify(queue);try{await navigator.clipboard.writeText(t);toast('نُسخت '+ad(queue.length)+' عينة')}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='width:100%;height:90px;margin-top:8px';$('#copy').parentNode.appendChild(ta);ta.select();toast('انسخ النص يدوياً')}};
+$('#copy').onclick=async()=>{const t=JSON.stringify(queue.concat(tq,lsGet('tfail',[])));try{await navigator.clipboard.writeText(t);toast('نُسخت '+ad(queue.length+tq.length+lsGet('tfail',[]).length)+' عينة')}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='width:100%;height:90px;margin-top:8px';$('#copy').parentNode.appendChild(ta);ta.select();toast('انسخ النص يدوياً')}};
 
 // ---- send to the collection endpoint (Google Apps Script -> Google Sheet) ----
 const ENDPOINT='https://script.google.com/macros/s/AKfycbwc3Ybq4xvppoHpAPz-yhQEkPY7gdM1G09Ieb2RiV6-tdnLIrC0Z5o63a_AfTwVm1HiwQ/exec';
 const KEY='mt-7Qx9-hw2026';
 let busy=false;
-function status(){const s=$('#sync');s.textContent=queue.length?('بانتظار الإرسال: '+ad(queue.length)):'كل العينات أُرسلت';s.className='badge'+(queue.length?' warn':'')}
+function status(){const s=$('#sync'),n=queue.length+tq.length;s.textContent=n?('بانتظار الإرسال: '+ad(n)):'كل العينات أُرسلت';s.className='badge'+(n?' warn':'')}
+async function send1(s){const body=JSON.stringify(Object.assign({key:KEY},s));try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body});const j=await r.json();return !!(j&&j.ok)}catch(e1){try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});return true}catch(e2){return false}}}
+let tbusy=false;
+async function flushT(){if(tbusy||!tq.length)return;tbusy=true;try{while(tq.length){const s=tq[0];if(await send1(s)){tq.shift();lsSet('tqueue',tq);status();continue}s.tries=(s.tries||0)+1;if(s.tries>=6){tq.shift();const f=lsGet('tfail',[]);f.push(s);lsSet('tfail',f)}lsSet('tqueue',tq);break}}finally{tbusy=false;status()}}
 async function flush(){
   status();if(busy||!queue.length)return;busy=true;
   try{
@@ -226,14 +271,14 @@ async function flush(){
       queue.shift();lsSet('queue',queue);status();
     }
   }catch(e){toast('تعذّر الإرسال الآن، العينات محفوظة على جهازك وستُرسل لاحقاً')}
-  busy=false;status();
+  busy=false;status();flushT();
 }
 window.addEventListener('online',flush);
 setInterval(flush,30000);
 flush();
 window.addEventListener('resize',fit);
 // ---- global progress (all writers) ----
-async function loadStats(){try{const r=await fetch(ENDPOINT+'?stats=1');const j=await r.json();if(j&&j.ok){gcounts=j.perSym||{};gTotal=j.total||0;gWriters=j.writers||0;if(!loadStats.f&&!today&&!strokes.length)idx=nextIdx();loadStats.f=true;showAll();render()}}catch(e){}}
+async function loadStats(){try{const r=await fetch(ENDPOINT+'?stats=1');const j=await r.json();if(j&&j.ok){gcounts=j.perSym||{};gTotal=j.total||0;gSent=Object.keys(gcounts).filter(k=>k.indexOf('TXT:')===0).reduce((a,k)=>a+gcounts[k],0);gWriters=j.writers||0;if(!loadStats.f&&!today&&!strokes.length&&mode!=='txt')idx=nextIdx();loadStats.f=true;showAll();render()}}catch(e){}}
 loadStats();setInterval(loadStats,120000);
 // ---- guided tour ----
 const STEPS=[
@@ -274,7 +319,9 @@ $('#tskip').onclick=endTour;
 $('#help').onclick=startTour;
 window.addEventListener('resize',place);window.addEventListener('scroll',place,true);
 if(!lsGet('guideSeen',false))setTimeout(startTour,350);
-render();fit();status();
+$('#mSym').onclick=()=>setMode('sym');$('#mTxt').onclick=()=>setMode('txt');
+if(mode==='txt'){document.body.classList.add('txt');$('#mSym').classList.remove('on');$('#mTxt').classList.add('on')}
+render();fit();status();flushT();
 })();
 </script>
 </body>
