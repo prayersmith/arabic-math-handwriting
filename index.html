@@ -159,7 +159,7 @@ $('#role').onchange=e=>lsSet('role',e.target.value);$('#hand').onchange=e=>lsSet
 // ---- state ----
 let idx=0,strokes=[],cur=null,t0=0,penSeen=false,devType='';
 const HINT0=document.getElementById('hint').textContent;
-let mode=lsGet('mode','sym'),tq=lsGet('tqueue',[]),tdone=lsGet('tdone',{}),sentNow=null,gSent=0;
+let mode=lsGet('mode','sym'),tq=(function(){const q=lsGet('tqueue',[]),f=lsGet('tfail',[]);if(f.length){f.forEach(x=>{x.tries=0;q.push(x)});lsSet('tqueue',q);lsSet('tfail',[])}q.forEach(x=>x.tries=0);return q})(),tdone=lsGet('tdone',{}),sentNow=null,gSent=0;
 const cv=$('#cv'),ctx=cv.getContext('2d');
 function cvH(w){return mode==='txt'?Math.round(Math.min(w*.6,Math.max(170,w/3))):w}
 function fit(){cv.style.aspectRatio='auto';const r0=cv.getBoundingClientRect();cv.style.height=cvH(r0.width)+'px';const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw()}
