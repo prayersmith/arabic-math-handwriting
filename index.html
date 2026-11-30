@@ -254,11 +254,11 @@ $('#save').onclick=()=>{
 $('#copy').onclick=async()=>{const t=JSON.stringify(queue.concat(tq,lsGet('tfail',[])));try{await navigator.clipboard.writeText(t);toast('نُسخت '+ad(queue.length+tq.length+lsGet('tfail',[]).length)+' عينة')}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='width:100%;height:90px;margin-top:8px';$('#copy').parentNode.appendChild(ta);ta.select();toast('انسخ النص يدوياً')}};
 
 // ---- send to the collection endpoint (Google Apps Script -> Google Sheet) ----
-const ENDPOINT='https://script.google.com/macros/s/AKfycbwc3Ybq4xvppoHpAPz-yhQEkPY7gdM1G09Ieb2RiV6-tdnLIrC0Z5o63a_AfTwVm1HiwQ/exec';
+const ENDPOINT='https://api.arabmathlab.com/',ENDPOINT_OLD='https://script.google.com/macros/s/AKfycbwc3Ybq4xvppoHpAPz-yhQEkPY7gdM1G09Ieb2RiV6-tdnLIrC0Z5o63a_AfTwVm1HiwQ/exec';
 const KEY='mt-7Qx9-hw2026';
 let busy=false;
 function status(){const s=$('#sync'),n=queue.length+tq.length;s.textContent=n?('بانتظار الإرسال: '+ad(n)):'كل العينات أُرسلت';s.className='badge'+(n?' warn':'')}
-async function send1(s){const body=JSON.stringify(Object.assign({key:KEY},s));try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body});const j=await r.json();return !!(j&&j.ok)}catch(e1){try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});return true}catch(e2){return false}}}
+async function send1(s){const body=JSON.stringify(Object.assign({key:KEY},s));try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body});const j=await r.json();return !!(j&&j.ok)}catch(e1){try{await fetch(ENDPOINT_OLD,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});return true}catch(e2){return false}}}
 let tbusy=false;
 async function flushT(){if(tbusy||!tq.length)return;tbusy=true;try{while(tq.length){const s=tq[0];if(await send1(s)){tq.shift();lsSet('tqueue',tq);status();continue}s.tries=(s.tries||0)+1;if(s.tries>=6){tq.shift();const f=lsGet('tfail',[]);f.push(s);lsSet('tfail',f)}lsSet('tqueue',tq);break}}finally{tbusy=false;status()}}
 async function flush(){
@@ -271,7 +271,7 @@ async function flush(){
         const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
         const j=await r.json();ok=!!(j&&j.ok);
       }catch(e1){
-        try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});ok=true}catch(e2){ok=false}
+        try{await fetch(ENDPOINT_OLD,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});ok=true}catch(e2){ok=false}
       }
       if(!ok)throw new Error('send failed');
       queue.shift();lsSet('queue',queue);status();
