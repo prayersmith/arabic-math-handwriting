@@ -242,7 +242,7 @@ $('#save').onclick=()=>{
     const smp={sym:'TXT:'+sentNow,kind:'text',text:sentNow,writer,role:$('#role').value,hand:$('#hand').value,dev:devType||'unknown',pen:penSeen,cssPx:Math.round(R1.width),cssH:Math.round(R1.height),ts:Date.now(),strokes:st};
     smp.id=writer+'-t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
     tq.push(smp);lsSet('tqueue',tq);tdone[sentNow]=1;lsSet('tdone',tdone);today++;gSent&&gSent++;
-    flush();sentNow=nextSent();strokes=[];cur=null;render();draw();toast('تم الحفظ ✓ — الجملة التالية');return;
+    flush();flushT();sentNow=nextSent();strokes=[];cur=null;render();draw();toast('تم الحفظ ✓ — الجملة التالية');return;
   }
   if(!strokes.length){toast('اكتب الرمز أولاً');return}
   const it=ALL[idx];
@@ -258,7 +258,7 @@ const ENDPOINT='https://api.arabmathlab.com/',ENDPOINT_OLD='https://script.googl
 const KEY='mt-7Qx9-hw2026';
 let busy=false;
 function status(){const s=$('#sync'),n=queue.length+tq.length;s.textContent=n?('بانتظار الإرسال: '+ad(n)):'كل العينات أُرسلت';s.className='badge'+(n?' warn':'')}
-async function send1(s){const body=JSON.stringify(Object.assign({key:KEY},s));try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body});const j=await r.json();return !!(j&&j.ok)}catch(e1){try{await fetch(ENDPOINT_OLD,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});return true}catch(e2){return false}}}
+async function send1(s){const body=JSON.stringify(Object.assign({key:KEY},s));try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,signal:ac.signal});clearTimeout(tm);const j=await r.json();return !!(j&&j.ok)}catch(e1){try{await fetch(ENDPOINT_OLD,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});return true}catch(e2){return false}}}
 let tbusy=false;
 async function flushT(){if(tbusy||!tq.length)return;tbusy=true;try{while(tq.length){const s=tq[0];if(await send1(s)){tq.shift();lsSet('tqueue',tq);status();continue}s.tries=(s.tries||0)+1;if(s.tries>=6){tq.shift();const f=lsGet('tfail',[]);f.push(s);lsSet('tfail',f)}lsSet('tqueue',tq);break}}finally{tbusy=false;status()}}
 async function flush(){
@@ -280,7 +280,7 @@ async function flush(){
   busy=false;status();flushT();
 }
 window.addEventListener('online',flush);
-setInterval(flush,30000);
+setInterval(flush,4000);
 flush();
 window.addEventListener('resize',fit);
 // ---- global progress (all writers) ----
