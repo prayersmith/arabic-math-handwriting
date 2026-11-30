@@ -262,7 +262,7 @@ async function send1(s){const body=JSON.stringify(Object.assign({key:KEY},s));tr
 let tbusy=false;
 async function flushT(){if(tbusy||!tq.length)return;tbusy=true;try{while(tq.length){const s=tq[0];if(await send1(s)){tq.shift();lsSet('tqueue',tq);status();continue}s.tries=(s.tries||0)+1;if(s.tries>=6){tq.shift();const f=lsGet('tfail',[]);f.push(s);lsSet('tfail',f)}lsSet('tqueue',tq);break}}finally{tbusy=false;status()}}
 async function flush(){
-  status();if(busy||!queue.length)return;busy=true;
+  status();if(busy)return;if(!queue.length){flushT();return}busy=true;
   try{
     while(queue.length){
       const s=queue[0];
