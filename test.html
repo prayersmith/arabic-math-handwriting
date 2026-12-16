@@ -98,7 +98,7 @@ function pt(e){ const r = cv.getBoundingClientRect(); return [+((e.clientX - r.l
 const palmOff = e => $('palm').checked && penSeen && e.pointerType === 'touch';
 cv.addEventListener('pointerdown', e => { if (e.pointerType === 'pen') penSeen = true; if (palmOff(e)) return; e.preventDefault(); devType = e.pointerType || devType;
   cv.setPointerCapture(e.pointerId); clearTimeout(timer); ver++; if (!strokes.length) t0 = e.timeStamp; cur = [pt(e)]; strokes.push(cur); draw(); });
-cv.addEventListener('pointermove', e => { if (!cur || palmOff(e)) return; e.preventDefault(); const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; for (const c of ev) cur.push(pt(c)); draw(); });
+cv.addEventListener('pointermove', e => { if (!cur || palmOff(e)) return; e.preventDefault(); const ce = e.getCoalescedEvents ? e.getCoalescedEvents() : [], ev = ce.length ? ce : [e]; for (const c of ev) cur.push(pt(c)); draw(); });
 const up = () => { if (!cur) return; cur = null; clearTimeout(timer); timer = setTimeout(run, 350); };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 $('undo').onclick = () => { strokes.pop(); ver++; draw(); run(); };
