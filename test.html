@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="اختبار تجريبي غير ربحي لتحويل المعادلات الرياضية المكتوبة بخط اليد العربي إلى نص مطبوع، يعمل داخل المتصفح.">
+<title>اختبار التعرف على المعادلات المكتوبة باليد</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16202b;--muted:#66717d;--line:#d9dee4;--paper:#fbfaf7;--acc:#0e6b5c;--warn:#b5462f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 'Cairo',sans-serif}
+header{padding:12px 16px 4px;max-width:1000px;margin:0 auto}
+h1{margin:0;font-size:22px}
+.sub{color:var(--muted);font-size:14px}
+main{max-width:1000px;margin:0 auto;padding:6px 16px 28px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:inherit;font-size:16px;min-height:44px;padding:6px 14px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+#target{font-family:'Amiri',serif;font-size:34px;font-weight:700;color:var(--acc)}
+#result{min-height:70px;display:flex;flex-wrap:wrap;gap:2px;align-items:center;font-family:'Amiri',serif;font-size:38px;line-height:1.4}
+#result .num{display:inline-flex;direction:ltr}
+#result .sym{padding:0 4px;border-radius:6px;cursor:pointer;border-bottom:3px solid transparent}
+#result .sym.low{border-bottom-color:var(--warn)}
+#result .sym.sel{background:#e3f1ee}
+#result .ph{color:var(--muted);font:15px 'Cairo',sans-serif}
+#alts{display:flex;gap:8px;flex-wrap:wrap;min-height:44px;margin:6px 0}
+#alts button{font-family:'Amiri',serif;font-size:24px;min-width:52px}
+#alts button small{display:block;font:11px 'Cairo',sans-serif;color:var(--muted)}
+.hint{color:var(--muted);font-size:14px}
+.pad{border:1px solid var(--line);border-radius:12px;background:#fff;touch-action:none}
+canvas{display:block;width:100%;height:44vh;min-height:240px;border-radius:12px;touch-action:none}
+#status{color:var(--muted);font-size:14px;margin-inline-start:auto}
+table{border-collapse:collapse;width:100%;margin-top:8px}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start}
+td.eq{font-family:'Amiri',serif;font-size:22px}
+.ok{color:var(--acc);font-weight:700}.bad{color:var(--warn);font-weight:700}
+.note{color:var(--muted);font-size:13px;line-height:1.8}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>اختبار التعرف على المعادلات المكتوبة باليد</h1>
+  <div class="sub">تظهر لك ١٠ معادلات واحدة بعد الأخرى. اكتب كل معادلة بخطك المعتاد على سطر واحد، ثم اضغط «التالي».</div>
+</header>
+<main>
+  <div class="card" id="test">
+    <div class="row" id="startRow">
+      <label>اليد <select id="hand"><option value="r">اليمنى</option><option value="l">اليسرى</option></select></label>
+      <button id="start" class="pri">ابدأ الاختبار</button>
+      <span class="hint">النموذج يعمل على جهازك، ويحتاج أول تحميل نحو ٢٠ ميغابايت.</span>
+    </div>
+    <div class="row" id="taskRow" hidden>
+      <span id="prog" class="hint"></span><span>اكتب:</span><span id="target"></span>
+      <span style="flex:1"></span><button id="skip">تخطٍّ</button><button id="next" class="pri">التالي</button>
+    </div>
+    <div id="report" hidden></div>
+  </div>
+  <div class="card">
+    <div id="result"><span class="ph">ما يقرؤه النموذج يظهر هنا…</span></div>
+    <div id="alts"><span class="hint">الرموز المسطّرة بالأحمر ثقة النموذج فيها منخفضة. اضغط رمزاً لترى بدائله.</span></div>
+  </div>
+  <div class="row" style="margin-bottom:8px">
+    <button id="undo">تراجع</button><button id="clear">مسح</button>
+    <label class="hint"><input type="checkbox" id="palm" checked> تجاهل لمس الكف عند استخدام القلم</label>
+    <span id="status">جارٍ تحميل النموذج…</span>
+  </div>
+  <div class="pad"><canvas id="cv"></canvas></div>
+  <p class="note">صفحة تجريبية غير ربحية لمشروع «محرك التعرف على الخط اليدوي الرياضي العربي» (أ. محمد حسن المتولي). تُحفظ حركة القلم والمعادلة المطلوبة وما قرأه النموذج فقط، بلا أسماء ولا صور، لقياس دقة النموذج على كتّاب جدد. رمز الكاتب: <b id="wid"></b>. لا تُشرك طلاباً إلا بإذن المدرسة وأولياء الأمور.
+  <a href="./">صفحة جمع العينات</a></p>
+</main>
+<script src="test/ort.min.js"></script>
+<script src="test/hw_core.js"></script>
+<script>
+{
+const VOCAB = ["%", "(", ")", "+", ".", "/", ":", "<", "=", ">", "°", "±", "×", "÷", "Δ", "θ", "π", "،", "ء", "ؤ", "ئ", "ا", "ب", "ة", "ت", "ث", "ج", "ح", "خ", "د", "ذ", "ر", "ز", "س", "ش", "ص", "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "ك", "ل", "م", "ن", "ه", "و", "ى", "ي", "٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "′", "→", "⇒", "⇔", "∈", "∉", "∑", "−", "√", "∞", "∠", "∥", "∩", "∪", "∫", "∴", "∵", "≠", "≤", "≥", "⊂", "⊥"];
+const TESTS = ['٢س + ٣ = ١١','٥ص − ٧ = ١٨','٣ع = ٢٤','س + ص = ١٥','٤ × ٦ = ٢٤','٣٦ ÷ ٤ = ٩','س ≥ ٧','٢ ( س − ٣ ) = ١٠','∠ ا = ٤٥ °','٧٥ + ٢٥ = ١٠٠'];
+const ENDPOINT = 'https://api.arabmathlab.com/', KEY = 'mt-7Qx9-hw2026';
+const $ = id => document.getElementById(id);
+const ad = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+function lsGet(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e){ return d; } }
+function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e){} }
+let writer = lsGet('wid', null); if (!writer){ writer = Math.random().toString(36).slice(2, 8); lsSet('wid', writer); }
+$('wid').textContent = writer;
+const cv = $('cv'), ctx = cv.getContext('2d');
+let strokes = [], cur = null, W = 1, H = 1, session = null, timer = null, syms = [], raw = [], sel = -1, busy = false, again = false, ver = 0, ranVer = -1, penSeen = false, devType = '';
+let t0 = 0;
+function size(){ const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); draw(); }
+function draw(){ ctx.clearRect(0, 0, W, H); ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#16202b';
+  for (const s of strokes){ ctx.beginPath(); s.forEach((p, i) => { const x = p[0] * W, y = p[1] * W; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    if (s.length === 1) ctx.arc(s[0][0] * W, s[0][1] * W, 1.6, 0, 7); ctx.stroke(); } }
+function pt(e){ const r = cv.getBoundingClientRect(); return [+((e.clientX - r.left) / W).toFixed(4), +((e.clientY - r.top) / W).toFixed(4), Math.max(0, Math.round(e.timeStamp - t0))]; }
+const palmOff = e => $('palm').checked && penSeen && e.pointerType === 'touch';
+cv.addEventListener('pointerdown', e => { if (e.pointerType === 'pen') penSeen = true; if (palmOff(e)) return; e.preventDefault(); devType = e.pointerType || devType;
+  cv.setPointerCapture(e.pointerId); clearTimeout(timer); ver++; if (!strokes.length) t0 = e.timeStamp; cur = [pt(e)]; strokes.push(cur); draw(); });
+cv.addEventListener('pointermove', e => { if (!cur || palmOff(e)) return; e.preventDefault(); const ce = e.getCoalescedEvents ? e.getCoalescedEvents() : [], ev = ce.length ? ce : [e]; for (const c of ev) cur.push(pt(c)); draw(); });
+const up = () => { if (!cur) return; cur = null; clearTimeout(timer); timer = setTimeout(run, 350); };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+$('undo').onclick = () => { strokes.pop(); ver++; draw(); run(); };
+$('clear').onclick = () => { strokes = []; ver++; draw(); syms = []; raw = []; ranVer = ver; render(); };
+async function run(){
+  if (!session) return; if (busy){ again = true; return; }
+  const v = ver;
+  if (!strokes.length){ syms = []; raw = []; ranVer = v; render(); return; }
+  busy = true;
+  try { const st = strokes.map(s => s.map(p => [p[0], p[1]])), enc = HW.encode(st);
+    const out = await session.run({ ink: new ort.Tensor('float32', enc.data, [1, enc.T, 3]) });
+    const L = out.logits; syms = HW.fixDigits(HW.decode(L.data, L.dims[1], L.dims[2], VOCAB, 5), enc.xs); raw = syms.map(x => x.ch); ranVer = v; sel = -1; render(); }
+  catch (e){ $('status').textContent = 'خطأ في التعرف: ' + (e && e.message || e); }
+  busy = false; if (again){ again = false; run(); }
+}
+function render(){
+  const r = $('result'); r.textContent = '';
+  if (!syms.length){ const p = document.createElement('span'); p.className = 'ph'; p.textContent = 'ما يقرؤه النموذج يظهر هنا…'; r.appendChild(p); renderAlts(); return; }
+  const DG = '٠١٢٣٤٥٦٧٨٩'; let box = null;
+  syms.forEach((s, i) => { const b = document.createElement('span'); b.className = 'sym' + (s.conf < 0.6 ? ' low' : '') + (i === sel ? ' sel' : '');
+    b.textContent = s.ch; b.onclick = () => { sel = i; render(); };
+    if (DG.includes(s.ch)){ if (!box){ box = document.createElement('span'); box.className = 'num'; r.appendChild(box); } box.appendChild(b); }
+    else { box = null; r.appendChild(b); } });
+  renderAlts();
+}
+function renderAlts(){
+  const a = $('alts'); a.textContent = '';
+  if (sel < 0 || !syms[sel]){ const h = document.createElement('span'); h.className = 'hint'; h.textContent = 'الرموز المسطّرة بالأحمر ثقة النموذج فيها منخفضة. اضغط رمزاً لترى بدائله.'; a.appendChild(h); return; }
+  for (const alt of syms[sel].alts){ const b = document.createElement('button'); b.textContent = alt.ch; const sm = document.createElement('small'); sm.textContent = ad(Math.round(alt.p * 100)) + '٪'; b.appendChild(sm);
+    b.onclick = () => { syms[sel].ch = alt.ch; syms[sel].conf = 1; sel = -1; render(); }; a.appendChild(b); }
+}
+// ---- الاختبار والإرسال ----
+let ti = -1, rows = [], runId = '', q = lsGet('xqueue', []), sending = false;
+function ed(a, b){ const d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++){ let p = d[0]; d[0] = i;
+  for (let j = 1; j <= b.length; j++){ const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] !== b[j - 1] ? 1 : 0)); p = t; } } return d[b.length]; }
+const lab = t => [...t].filter(c => c !== ' ');
+async function flush(){
+  if (sending || !q.length) return; sending = true;
+  try { while (q.length){ const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 12000);
+      const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ key: KEY }, q[0])), signal: ac.signal });
+      clearTimeout(tm); const j = await r.json(); if (!(j && j.ok)) break; q.shift(); lsSet('xqueue', q); } }
+  catch (e){}
+  sending = false;
+}
+setInterval(flush, 5000); window.addEventListener('online', flush);
+function showTask(){ ver++; ranVer = ver; $('startRow').hidden = true; $('report').hidden = true; $('taskRow').hidden = false;
+  $('prog').textContent = ad((ti + 1)) + ' من ' + ad(TESTS.length);
+  $('target').textContent = TESTS[ti]; strokes = []; syms = []; raw = []; draw(); render(); }
+async function record(skipped){
+  if (!skipped){ clearTimeout(timer); for (let k = 0; k < 200 && (busy || ranVer !== ver); k++){ if (!busy && ranVer !== ver) await run(); else await new Promise(r => setTimeout(r, 25)); } }
+  const y = lab(TESTS[ti]), r = { label: TESTS[ti], raw: raw.join(''), final: syms.map(x => x.ch).join(''), skipped, err: skipped ? null : ed(raw, y), n: y.length };
+  rows.push(r);
+  if (!skipped && strokes.length){
+    const R = cv.getBoundingClientRect();
+    q.push({ sym: 'EXP:' + TESTS[ti], kind: 'expr', text: TESTS[ti], pred: r.raw, fixed: r.final, run: runId, model: 'v3', writer, role: 'teacher', hand: $('hand').value,
+      dev: devType || 'unknown', pen: penSeen, cssPx: Math.round(R.width), cssH: Math.round(R.height), ts: Date.now(), strokes,
+      id: writer + '-x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) });
+    lsSet('xqueue', q); flush();
+  }
+}
+async function advance(skipped){ await record(skipped); ti++; if (ti < TESTS.length) showTask(); else report(); }
+function report(){
+  $('taskRow').hidden = true; const done = rows.filter(r => !r.skipped);
+  const E = done.reduce((a, r) => a + r.err, 0), N = done.reduce((a, r) => a + r.n, 0), ok = done.filter(r => r.err === 0).length;
+  const rep = $('report'); rep.textContent = '';
+  const h = document.createElement('div'); h.innerHTML = '<b>شكراً لك.</b> قرأ النموذج ';
+  h.append(ad(ok) + ' من ' + ad(done.length) + ' معادلات صحيحة كاملة قبل أي تصحيح.'); rep.appendChild(h);
+  const t = document.createElement('table'); t.innerHTML = '<tr><th>المطلوب</th><th>ما قرأه النموذج</th><th></th></tr>';
+  for (const r of rows){ const tr = document.createElement('tr');
+    const a = document.createElement('td'); a.className = 'eq'; a.textContent = r.label;
+    const b = document.createElement('td'); b.className = 'eq'; b.textContent = r.skipped ? '—' : r.raw;
+    const c = document.createElement('td'); c.className = r.skipped ? '' : r.err === 0 ? 'ok' : 'bad'; c.textContent = r.skipped ? 'تخطٍّ' : r.err === 0 ? '✓' : ad(r.err) + ' خطأ';
+    tr.append(a, b, c); t.appendChild(tr); }
+  rep.appendChild(t);
+  const again = document.createElement('button'); again.className = 'pri'; again.style.marginTop = '10px'; again.textContent = 'أعد الاختبار'; again.onclick = start; rep.appendChild(again);
+  rep.hidden = false;
+}
+function start(){ rows = []; ti = 0; runId = writer + '-' + Date.now().toString(36); showTask(); }
+$('start').onclick = start; $('next').onclick = () => advance(false); $('skip').onclick = () => advance(true);
+window.addEventListener('resize', size); size(); flush();
+(async () => {
+  try { ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = new URL('test/', location.href).href;
+    session = await ort.InferenceSession.create('test/arabic_hw.onnx', { executionProviders: ['wasm'] });
+    $('status').textContent = 'النموذج جاهز.'; }
+  catch (e){ $('status').textContent = 'تعذّر تحميل النموذج: ' + (e && e.message || e); }
+})();
+}
+</script>
+</body>
+</html>

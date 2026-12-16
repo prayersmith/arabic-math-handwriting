@@ -1,0 +1,62 @@
+// نواة التعرف: ترميز الضربات كما في دفتر التدريب، وفك CTC مع بدائل لكل رمز
+(function (root) {
+  function encode(strokes, maxlen) {
+    maxlen = maxlen || 1024;
+    let xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
+    for (const s of strokes) for (const p of s) {
+      if (p[0] < xmin) xmin = p[0]; if (p[0] > xmax) xmax = p[0];
+      if (p[1] < ymin) ymin = p[1]; if (p[1] > ymax) ymax = p[1];
+    }
+    const h = Math.max(ymax - ymin, (xmax - xmin) * 0.1, 1e-6);
+    const out = [], xs = []; let px = null, py = null;
+    for (const s of strokes) for (let i = 0; i < s.length; i++) {
+      const x = (s[i][0] - xmin) / h, y = (s[i][1] - ymin) / h;
+      out.push(px === null ? 0 : x - px, px === null ? 0 : y - py, i === s.length - 1 ? 1 : 0);
+      xs.push(s[i][0]); px = x; py = y;
+    }
+    let T = out.length / 3;
+    if (T > maxlen) {
+      const o = [], ox = [];
+      for (let k = 0; k < maxlen; k++) {
+        const j = Math.trunc(k * (T - 1) / (maxlen - 1)); o.push(out[3 * j], out[3 * j + 1], out[3 * j + 2]); ox.push(xs[j]);
+      }
+      return { data: Float32Array.from(o), T: maxlen, xs: ox };
+    }
+    return { data: Float32Array.from(out), T, xs };
+  }
+  // logits: Float32Array [T', V]; vocab: قائمة الرموز (الفهرس 0 = فراغ CTC)
+  function decode(logits, Tp, V, vocab, k) {
+    k = k || 4; const res = []; let prev = 0, cur = null;
+    for (let t = 0; t < Tp; t++) {
+      const row = logits.subarray(t * V, (t + 1) * V);
+      let m = -Infinity; for (let v = 0; v < V; v++) if (row[v] > m) m = row[v];
+      let z = 0; const p = new Float64Array(V);
+      for (let v = 0; v < V; v++) { p[v] = Math.exp(row[v] - m); z += p[v]; }
+      let best = 0; for (let v = 1; v < V; v++) if (p[v] > p[best]) best = v;
+      if (best !== 0 && best !== prev) { cur = { t, prob: p[best] / z, probs: p, z }; res.push(cur); }
+      else if (best !== 0 && best === prev && cur && p[best] / z > cur.prob) { cur.t = t; cur.prob = p[best] / z; cur.probs = p; cur.z = z; }
+      prev = best;
+    }
+    return res.map(r => {
+      const idx = []; for (let v = 1; v < V; v++) idx.push(v);
+      idx.sort((a, b) => r.probs[b] - r.probs[a]);
+      return { ch: vocab[idx[0] - 1], conf: r.prob, t: r.t,
+               alts: idx.slice(0, k).map(v => ({ ch: vocab[v - 1], p: r.probs[v] / r.z })) };
+    });
+  }
+  // الأعداد متعددة الخانات تُقرأ من اليسار إلى اليمين أياً كان ترتيب كتابتها:
+  // نرتّب كل سلسلة أرقام متتالية بحسب موضعها الأفقي على اللوحة.
+  const DIG = '٠١٢٣٤٥٦٧٨٩0123456789';
+  function fixDigits(syms, xs) {
+    const xAt = s => xs[Math.min(2 * s.t, xs.length - 1)];
+    const out = syms.slice(); let i = 0;
+    while (i < out.length) {
+      if (!DIG.includes(out[i].ch)) { i++; continue; }
+      let j = i; while (j < out.length && DIG.includes(out[j].ch)) j++;
+      if (j - i > 1 && j - i <= 4) { const run = out.slice(i, j).sort((a, b) => xAt(a) - xAt(b)); out.splice(i, j - i, ...run); }
+      i = j;
+    }
+    return out;
+  }
+  root.HW = { encode, decode, fixDigits };
+})(typeof window !== 'undefined' ? window : globalThis);
