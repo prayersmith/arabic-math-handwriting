@@ -83,6 +83,7 @@ const VOCAB = ["%", "(", ")", "+", ".", "/", ":", "<", "=", ">", "°", "±", "×
 const TESTS = ['٢س + ٣ = ١١','٥ص − ٧ = ١٨','٣ع = ٢٤','س + ص = ١٥','٤ × ٦ = ٢٤','٣٦ ÷ ٤ = ٩','س ≥ ٧','٢ ( س − ٣ ) = ١٠','∠ ا = ٤٥ °','٧٥ + ٢٥ = ١٠٠'];
 const ENDPOINT = 'https://api.arabmathlab.com/', KEY = 'mt-7Qx9-hw2026';
 const $ = id => document.getElementById(id);
+const ad = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 function lsGet(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e){ return d; } }
 function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e){} }
 let writer = lsGet('wid', null); if (!writer){ writer = Math.random().toString(36).slice(2, 8); lsSet('wid', writer); }
@@ -127,7 +128,7 @@ function render(){
 function renderAlts(){
   const a = $('alts'); a.textContent = '';
   if (sel < 0 || !syms[sel]){ const h = document.createElement('span'); h.className = 'hint'; h.textContent = 'الرموز المسطّرة بالأحمر ثقة النموذج فيها منخفضة. اضغط رمزاً لترى بدائله.'; a.appendChild(h); return; }
-  for (const alt of syms[sel].alts){ const b = document.createElement('button'); b.textContent = alt.ch; const sm = document.createElement('small'); sm.textContent = Math.round(alt.p * 100).toLocaleString('ar') + '٪'; b.appendChild(sm);
+  for (const alt of syms[sel].alts){ const b = document.createElement('button'); b.textContent = alt.ch; const sm = document.createElement('small'); sm.textContent = ad(Math.round(alt.p * 100)) + '٪'; b.appendChild(sm);
     b.onclick = () => { syms[sel].ch = alt.ch; syms[sel].conf = 1; sel = -1; render(); }; a.appendChild(b); }
 }
 // ---- الاختبار والإرسال ----
@@ -145,7 +146,7 @@ async function flush(){
 }
 setInterval(flush, 5000); window.addEventListener('online', flush);
 function showTask(){ ver++; ranVer = ver; $('startRow').hidden = true; $('report').hidden = true; $('taskRow').hidden = false;
-  $('prog').textContent = (ti + 1).toLocaleString('ar') + ' من ' + TESTS.length.toLocaleString('ar');
+  $('prog').textContent = ad((ti + 1)) + ' من ' + ad(TESTS.length);
   $('target').textContent = TESTS[ti]; strokes = []; syms = []; raw = []; draw(); render(); }
 async function record(skipped){
   if (!skipped){ clearTimeout(timer); for (let k = 0; k < 200 && (busy || ranVer !== ver); k++){ if (!busy && ranVer !== ver) await run(); else await new Promise(r => setTimeout(r, 25)); } }
@@ -165,12 +166,12 @@ function report(){
   const E = done.reduce((a, r) => a + r.err, 0), N = done.reduce((a, r) => a + r.n, 0), ok = done.filter(r => r.err === 0).length;
   const rep = $('report'); rep.textContent = '';
   const h = document.createElement('div'); h.innerHTML = '<b>شكراً لك.</b> قرأ النموذج ';
-  h.append(ok.toLocaleString('ar') + ' من ' + done.length.toLocaleString('ar') + ' معادلات صحيحة كاملة قبل أي تصحيح.'); rep.appendChild(h);
+  h.append(ad(ok) + ' من ' + ad(done.length) + ' معادلات صحيحة كاملة قبل أي تصحيح.'); rep.appendChild(h);
   const t = document.createElement('table'); t.innerHTML = '<tr><th>المطلوب</th><th>ما قرأه النموذج</th><th></th></tr>';
   for (const r of rows){ const tr = document.createElement('tr');
     const a = document.createElement('td'); a.className = 'eq'; a.textContent = r.label;
     const b = document.createElement('td'); b.className = 'eq'; b.textContent = r.skipped ? '—' : r.raw;
-    const c = document.createElement('td'); c.className = r.skipped ? '' : r.err === 0 ? 'ok' : 'bad'; c.textContent = r.skipped ? 'تخطٍّ' : r.err === 0 ? '✓' : r.err.toLocaleString('ar') + ' خطأ';
+    const c = document.createElement('td'); c.className = r.skipped ? '' : r.err === 0 ? 'ok' : 'bad'; c.textContent = r.skipped ? 'تخطٍّ' : r.err === 0 ? '✓' : ad(r.err) + ' خطأ';
     tr.append(a, b, c); t.appendChild(tr); }
   rep.appendChild(t);
   const again = document.createElement('button'); again.className = 'pri'; again.style.marginTop = '10px'; again.textContent = 'أعد الاختبار'; again.onclick = start; rep.appendChild(again);
