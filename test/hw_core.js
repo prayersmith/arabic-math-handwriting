@@ -58,5 +58,47 @@
     }
     return out;
   }
-  root.HW = { encode, decode, fixDigits };
+  // تخفيف النقاط بالمسافة: أقلام الأجهزة السريعة تسجّل نقاطاً أكثف بكثير من بيانات التدريب
+  function resample(st, frac) {
+    frac = frac || 0.02;
+    let xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
+    for (const s of st) for (const p of s) { if (p[0] < xmin) xmin = p[0]; if (p[0] > xmax) xmax = p[0]; if (p[1] < ymin) ymin = p[1]; if (p[1] > ymax) ymax = p[1]; }
+    const step = Math.max(ymax - ymin, (xmax - xmin) * 0.1, 1e-6) * frac;
+    return st.map(s => { const o = [s[0]]; let acc = 0;
+      for (let i = 1; i < s.length; i++) { acc += Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]); if (acc >= step) { o.push(s[i]); acc = 0; } }
+      if (o[o.length - 1] !== s[s.length - 1]) o.push(s[s.length - 1]); return o; });
+  }
+
+  // ضربة معزولة صغيرة بعيدة عن المعادلة (لمسة غير مقصودة) تُهمل
+  function bbox(pts) { let a = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const p of pts) { if (p[0] < a[0]) a[0] = p[0]; if (p[1] < a[1]) a[1] = p[1]; if (p[0] > a[2]) a[2] = p[0]; if (p[1] > a[3]) a[3] = p[1]; } return a; }
+  function dropStray(st) {
+    if (st.length < 3) return st;
+    const keep = st.filter((s, i) => {
+      const B = bbox(st.filter((_, j) => j !== i).flat()), H = Math.max(B[3] - B[1], 1e-6), b = bbox(s);
+      const dx = Math.max(B[0] - b[2], b[0] - B[2], 0), dy = Math.max(B[1] - b[3], b[1] - B[3], 0);
+      return !(Math.hypot(dx, dy) > 0.6 * H && Math.max(b[2] - b[0], b[3] - b[1]) < 0.4 * H);
+    });
+    return keep.length ? keep : st;
+  }
+  // الضربات القصيرة جداً (صفر كنقطة) تُكمَّل إلى عدد أدنى من النقاط كي لا تضيع
+  function minPoints(st, K) {
+    K = K || 10;
+    return st.map(s => {
+      if (s.length >= K) return s;
+      if (s.length === 1) s = [s[0], [s[0][0] + 1e-3, s[0][1] + 1e-3]];
+      const o = []; for (let k = 0; k < K; k++) { const u = k * (s.length - 1) / (K - 1), i = Math.min(Math.floor(u), s.length - 2), f = u - i;
+        o.push([s[i][0] + f * (s[i + 1][0] - s[i][0]), s[i][1] + f * (s[i + 1][1] - s[i][1])]); }
+      return o;
+    });
+  }
+  // تهيئة الضربات قبل النموذج: نفس الخطوات في كل الصفحات وفي تجهيز بيانات التدريب
+  function prep(st) { return minPoints(resample(dropStray(st.map(s => s.map(p => [p[0], p[1]]))), 0.02), 10); }
+  // «ا» بجوار رقم (وليست بعد ∠) هي ١
+  function alefToOne(syms) {
+    return syms.map((s, i) => { if (s.ch !== 'ا') return s; const p = syms[i - 1], n = syms[i + 1];
+      if (p && p.ch === '∠') return s; if ((p && DIG.includes(p.ch)) || (n && DIG.includes(n.ch))) return Object.assign({}, s, { ch: '١' }); return s; });
+  }
+  function post(syms, xs) { return fixDigits(alefToOne(syms), xs); }
+  root.HW = { encode, decode, fixDigits, resample, dropStray, minPoints, prep, alefToOne, post };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -109,9 +109,9 @@ async function run(){
   const v = ver;
   if (!strokes.length){ syms = []; raw = []; ranVer = v; render(); return; }
   busy = true;
-  try { const st = strokes.map(s => s.map(p => [p[0], p[1]])), enc = HW.encode(st);
+  try { const enc = HW.encode(HW.prep(strokes));
     const out = await session.run({ ink: new ort.Tensor('float32', enc.data, [1, enc.T, 3]) });
-    const L = out.logits; syms = HW.fixDigits(HW.decode(L.data, L.dims[1], L.dims[2], VOCAB, 5), enc.xs); raw = syms.map(x => x.ch); ranVer = v; sel = -1; render(); }
+    const L = out.logits; syms = HW.post(HW.decode(L.data, L.dims[1], L.dims[2], VOCAB, 5), enc.xs); raw = syms.map(x => x.ch); ranVer = v; sel = -1; render(); }
   catch (e){ $('status').textContent = 'خطأ في التعرف: ' + (e && e.message || e); }
   busy = false; if (again){ again = false; run(); }
 }
@@ -154,7 +154,7 @@ async function record(skipped){
   rows.push(r);
   if (!skipped && strokes.length){
     const R = cv.getBoundingClientRect();
-    q.push({ sym: 'EXP:' + TESTS[ti], kind: 'expr', text: TESTS[ti], pred: r.raw, fixed: r.final, run: runId, model: 'v3', writer, role: 'teacher', hand: $('hand').value,
+    q.push({ sym: 'EXP:' + TESTS[ti], kind: 'expr', text: TESTS[ti], pred: r.raw, fixed: r.final, run: runId, model: 'v5', writer, role: 'teacher', hand: $('hand').value,
       dev: devType || 'unknown', pen: penSeen, cssPx: Math.round(R.width), cssH: Math.round(R.height), ts: Date.now(), strokes,
       id: writer + '-x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) });
     lsSet('xqueue', q); flush();
