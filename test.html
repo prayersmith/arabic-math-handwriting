@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="اختبار تجريبي غير ربحي لتحويل المعادلات الرياضية المكتوبة بخط اليد العربي إلى نص مطبوع، يعمل داخل المتصفح.">
-<title>اختبار التعرف على المعادلات المكتوبة باليد</title>
+<title>اختبار التعرف على الكتابة اليدوية العربية</title>
 <link rel="icon" href="data:,">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -47,8 +47,8 @@ td.eq{font-family:'Amiri',serif;font-size:22px}
 </head>
 <body>
 <header>
-  <h1>اختبار التعرف على المعادلات المكتوبة باليد</h1>
-  <div class="sub">تظهر لك ١٣ معادلة قصيرة واحدة بعد الأخرى (نحو ٤ دقائق)، آخرها أس وكسر لمرحلة قادمة. اكتب كل معادلة بخطك المعتاد كما تكتب على السبورة، بالحجم والسرعة الطبيعيين، على سطر واحد، ثم اضغط «التالي». مرة واحدة تكفي.</div>
+  <h1>اختبار التعرف على الكتابة اليدوية العربية</h1>
+  <div class="sub">تظهر لك ١٣ معادلة قصيرة ثم ٥ جمل عربية قصيرة، واحدة بعد الأخرى (نحو ٦ دقائق). اكتب كلاً منها بخطك المعتاد كما تكتب على السبورة، بالحجم والسرعة الطبيعيين، ثم اضغط «التالي». القلم على الجهاز اللوحي أفضل، والإصبع على الجوال يفي بالغرض. مرة واحدة تكفي.</div>
 </header>
 <main>
   <div class="card" id="test">
@@ -88,6 +88,17 @@ const TESTS = ['٢س + ٣ = ١١','٥ص − ٧ = ١٨','٣٦ ÷ ع = ٩','٤ × 
   '٣− + ٨،٥ = ٥،٥','√٤٩ = ٧','٩٨٧ − ٦٥٤ = ٣٣٣','∠ ا ب ج = ٩٠ °','ا ب ∥ ج د',
   '( س + ١ )^٢ = ٢^٣ + ١','٣/٤ + ١/٤ = ١'];
 const isStruct = t => /[\^\/]/.test(t);
+// بعد المعادلات: ٥ جمل عربية قصيرة تُختار عشوائياً من هذه القائمة (تغطي حروف العربية)، تُحفظ لتدريب قارئ النص ولا تُحسب في النتيجة.
+const SENTS = ['الزاوية القائمة قياسها تسعون درجة','نحل المعادلة لإيجاد قيمة المجهول','اكتب الناتج في أبسط صورة','الضوء أسرع من الصوت',
+  'غرد العصفور على غصن الشجرة','ثلاثة ثعالب خرجت من الغابة','الظبي حيوان رشيق يعيش في البادية','ضحك الضيف ضحكة عالية',
+  'ظهر الهلال في السماء الصافية','خبز الخباز الخبز الطازج','سأل المسؤول عن موعد الاجتماع','لؤلؤة لامعة في قاع البحر',
+  'أبراج الكويت معلم سياحي مشهور','النخلة شجرة مباركة تعطي التمر','الجمل سفينة الصحراء','اكتبوا الواجب في دفاتركم',
+  'أحسنت يا بطل إجابتك صحيحة','اقرأ السؤال جيداً قبل الإجابة','صحح الخطأ في العبارة الآتية','تحقق من صحة الحل بالتعويض',
+  'صباح الخير يا أصدقائي','الجو جميل والسماء صافية','هاتفي يحتاج إلى شحن','العلم نور والجهل ظلام',
+  'من جد وجد ومن زرع حصد','الصبر مفتاح الفرج','الوقت كالسيف إن لم تقطعه قطعك','خير الكلام ما قل ودل',
+  'لا تؤجل عمل اليوم إلى الغد','الصديق وقت الضيق','الذئب حيوان مفترس يعيش في جماعات','زرعنا شجرة ليمون في الحديقة'];
+let ITEMS = TESTS.slice();
+const isTxt = t => SENTS.includes(t);
 // عرض المعادلة: س^٢ أس مرفوع، و٣/٤ كسر عمودي
 function showEq(el, t){
   const esc = x => x.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
@@ -121,7 +132,7 @@ cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 $('undo').onclick = () => { strokes.pop(); ver++; draw(); run(); };
 $('clear').onclick = () => { strokes = []; ver++; draw(); syms = []; raw = []; ranVer = ver; render(); };
 async function run(){
-  if (!session) return; if (busy){ again = true; return; }
+  if (!session || (ti >= 0 && isTxt(ITEMS[ti] || ''))) return; if (busy){ again = true; return; }
   const v = ver;
   if (!strokes.length){ syms = []; raw = []; ranVer = v; render(); return; }
   busy = true;
@@ -162,38 +173,51 @@ async function flush(){
 }
 setInterval(flush, 5000); window.addEventListener('online', flush);
 function showTask(){ ver++; ranVer = ver; $('startRow').hidden = true; $('report').hidden = true; $('taskRow').hidden = false;
-  $('prog').textContent = ad((ti + 1)) + ' من ' + ad(TESTS.length);
-  showEq($('target'), TESTS[ti]); strokes = []; syms = []; raw = []; draw(); render(); }
+  $('prog').textContent = ad((ti + 1)) + ' من ' + ad(ITEMS.length);
+  const tx = isTxt(ITEMS[ti]); $('target').style.fontSize = tx ? '26px' : '';
+  showEq($('target'), ITEMS[ti]); strokes = []; syms = []; raw = []; draw(); render();
+  if (tx){ const r = $('result'); r.textContent = ''; const p = document.createElement('span'); p.className = 'ph';
+    p.textContent = 'جملة عربية عادية: اكتبها بخطك المعتاد (على سطر أو سطرين). لا يقرؤها نموذج الرياضيات، وتُحفظ لتدريب قارئ النص.'; r.appendChild(p); } }
 async function record(skipped){
-  if (!skipped){ clearTimeout(timer); for (let k = 0; k < 200 && (busy || ranVer !== ver); k++){ if (!busy && ranVer !== ver) await run(); else await new Promise(r => setTimeout(r, 25)); } }
-  const y = lab(TESTS[ti]), r = { label: TESTS[ti], raw: raw.join(''), final: syms.map(x => x.ch).join(''), skipped, struct: isStruct(TESTS[ti]), err: skipped ? null : ed(raw, y), n: y.length };
+  const tx = isTxt(ITEMS[ti]);
+  if (!skipped && !tx){ clearTimeout(timer); for (let k = 0; k < 200 && (busy || ranVer !== ver); k++){ if (!busy && ranVer !== ver) await run(); else await new Promise(r => setTimeout(r, 25)); } }
+  const y = lab(ITEMS[ti]), r = { label: ITEMS[ti], raw: tx ? '' : raw.join(''), final: tx ? '' : syms.map(x => x.ch).join(''), skipped, txt: tx, struct: !tx && isStruct(ITEMS[ti]), err: skipped || tx ? null : ed(raw, y), n: y.length };
   rows.push(r);
-  if (!skipped && strokes.length){
+  if (!skipped && strokes.length && tx){
     const R = cv.getBoundingClientRect();
-    q.push({ sym: 'EXP:' + TESTS[ti], kind: 'expr', text: TESTS[ti], pred: r.raw, fixed: r.final, run: runId, model: 'v5', writer, role: 'teacher', hand: $('hand').value,
+    let st = strokes.map(a => a.map(p => [+p[0].toFixed(3), +p[1].toFixed(3), p[2]]));
+    while (JSON.stringify(st).length > 40000) st = st.map(a => a.length > 4 ? a.filter((p, i) => i % 2 === 0 || i === a.length - 1) : a);
+    q.push({ sym: 'TXT:' + ITEMS[ti], kind: 'text', text: ITEMS[ti], run: runId, writer, role: 'teacher', hand: $('hand').value,
+      dev: devType || 'unknown', pen: penSeen, cssPx: Math.round(R.width), cssH: Math.round(R.height), ts: Date.now(), strokes: st,
+      id: writer + '-t' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) });
+    lsSet('xqueue', q); flush();
+  } else if (!skipped && strokes.length){
+    const R = cv.getBoundingClientRect();
+    q.push({ sym: 'EXP:' + ITEMS[ti], kind: 'expr', text: ITEMS[ti], pred: r.raw, fixed: r.final, run: runId, model: 'v5', writer, role: 'teacher', hand: $('hand').value,
       dev: devType || 'unknown', pen: penSeen, cssPx: Math.round(R.width), cssH: Math.round(R.height), ts: Date.now(), strokes,
       id: writer + '-x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) });
     lsSet('xqueue', q); flush();
   }
 }
-async function advance(skipped){ await record(skipped); ti++; if (ti < TESTS.length) showTask(); else report(); }
+async function advance(skipped){ await record(skipped); ti++; if (ti < ITEMS.length) showTask(); else report(); }
 function report(){
-  $('taskRow').hidden = true; const done = rows.filter(r => !r.skipped && !r.struct);
+  $('taskRow').hidden = true; const done = rows.filter(r => !r.skipped && !r.struct && !r.txt);
   const E = done.reduce((a, r) => a + r.err, 0), N = done.reduce((a, r) => a + r.n, 0), ok = done.filter(r => r.err === 0).length;
   const rep = $('report'); rep.textContent = '';
   const h = document.createElement('div'); h.innerHTML = '<b>شكراً لك.</b> قرأ النموذج ';
   h.append(ad(ok) + ' من ' + ad(done.length) + ' معادلات صحيحة كاملة قبل أي تصحيح.'); rep.appendChild(h);
   const t = document.createElement('table'); t.innerHTML = '<tr><th>المطلوب</th><th>ما قرأه النموذج</th><th></th></tr>';
   for (const r of rows){ const tr = document.createElement('tr');
-    const a = document.createElement('td'); a.className = 'eq'; showEq(a, r.label);
+    const a = document.createElement('td'); a.className = 'eq'; if (r.txt) a.style.fontSize = '17px'; showEq(a, r.label);
     const b = document.createElement('td'); b.className = 'eq'; b.textContent = r.skipped ? '—' : r.raw;
-    const c = document.createElement('td'); c.className = r.skipped ? '' : r.err === 0 ? 'ok' : 'bad'; c.textContent = r.skipped ? 'تخطٍّ' : r.struct ? 'لمرحلة البنية' : r.err === 0 ? '✓' : ad(r.err) + ' خطأ'; if (r.struct && !r.skipped) c.className = '';
+    const c = document.createElement('td'); c.className = r.skipped ? '' : r.err === 0 ? 'ok' : 'bad'; c.textContent = r.skipped ? 'تخطٍّ' : r.txt ? 'حُفظت ✓' : r.struct ? 'لمرحلة البنية' : r.err === 0 ? '✓' : ad(r.err) + ' خطأ'; if ((r.struct || r.txt) && !r.skipped) c.className = '';
     tr.append(a, b, c); t.appendChild(tr); }
   rep.appendChild(t);
   const again = document.createElement('button'); again.className = 'pri'; again.style.marginTop = '10px'; again.textContent = 'أعد الاختبار'; again.onclick = start; rep.appendChild(again);
   rep.hidden = false;
 }
-function start(){ rows = []; ti = 0; runId = writer + '-' + Date.now().toString(36); showTask(); }
+function start(){ const pool = SENTS.slice(); for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  ITEMS = TESTS.concat(pool.slice(0, 5)); rows = []; ti = 0; runId = writer + '-' + Date.now().toString(36); showTask(); }
 $('start').onclick = start; $('next').onclick = () => advance(false); $('skip').onclick = () => advance(true);
 window.addEventListener('resize', size); size(); flush();
 (async () => {
