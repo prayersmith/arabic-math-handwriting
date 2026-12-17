@@ -25,6 +25,7 @@ button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 #target{font-family:'Amiri',serif;font-size:34px;font-weight:700;color:var(--acc)}
 .pw{display:inline-flex;direction:rtl;align-items:flex-start}.pw sup{font-size:.6em;line-height:1;margin-inline-end:1px}
 .rt{display:inline-flex;direction:rtl;align-items:flex-end}.rad{display:inline-block;transform:scaleX(-1)}.ov{border-top:2px solid currentColor;padding:0 2px;line-height:1.1}
+.neg{display:inline-flex;direction:rtl;align-items:flex-start}.neg sup{font-size:.6em;line-height:1}
 .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.8em}.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
 #result{min-height:70px;display:flex;flex-wrap:wrap;gap:2px;align-items:center;font-family:'Amiri',serif;font-size:38px;line-height:1.4}
 #result .num{display:inline-flex;direction:ltr}
@@ -104,11 +105,13 @@ const isTxt = t => SENTS.includes(t);
 // عرض المعادلة: س^٢ أس مرفوع، و٣/٤ كسر عمودي
 function showEq(el, t){
   const esc = x => x.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
-  // كتابة عربية: الأس فوق يسار الأساس، والجذر والزاوية معكوسان، والجذر يفتح نحو اليسار وفوق ما تحته خط
+  // كتابة عربية كما في كتب الوزارة: الأس فوق يسار الأساس، والسالب صغير مرفوع يمين الرقم، والفاصلة العشرية ٫، والجذر والزاوية معكوسان، والجذر يفتح نحو اليسار وفوق ما تحته خط
   el.innerHTML = esc(t).replace(/(\S+)\/(\S+)/g, '<span class="frac"><span>$1</span><span>$2</span></span>')
     .replace(/(\S+)\^(\S+)/g, '<span class="pw"><span>$1</span><sup>$2</sup></span>')
     .replace(/√(\S+)/g, '<span class="rt"><span class="rad">√</span><span class="ov">$1</span></span>')
-    .replace(/∠/g, '<span class="rad">∠</span>').replace(/ °/g, '°');
+    .replace(/∠/g, '<span class="rad">∠</span>').replace(/ °/g, '°')
+    .replace(/([٠-٩])،(?=[٠-٩])/g, '$1٫')
+    .replace(/([٠-٩٫]+)−(?=\s|$)/g, '<span class="neg"><sup>−</sup><span>$1</span></span>');
 }
 const ENDPOINT = 'https://api.arabmathlab.com/', KEY = 'mt-7Qx9-hw2026';
 const $ = id => document.getElementById(id);
