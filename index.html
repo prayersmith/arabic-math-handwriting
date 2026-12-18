@@ -2,334 +2,188 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="صفحة تعليمية غير ربحية لجمع عينات خط اليد للرموز الرياضية العربية، ضمن مشروع أ. محمد حسن المتولي (معلم رياضيات). لا تطلب اسماً ولا بريداً ولا كلمة مرور.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
+<meta name="description" content="جلسة قصيرة (٤ دقائق) لجمع عينات خط اليد العربي للمعادلات والجمل، صفحة غير ربحية لمشروع أ. محمد حسن المتولي. لا تطلب اسمًا ولا بريدًا.">
+<title>شاركنا بخط يدك — محرك المعادلات العربية</title>
 <link rel="icon" href="data:,">
-<title>جمع عينات الكتابة اليدوية — محرك المعادلات العربية</title>
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#f4efe6;--card:#fffdf8;--ink:#1d2a33;--mut:#6b7780;--acc:#0f6b5c;--acc2:#b4572a;--line:#d9d0bf;--ok:#2f8f5b}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;-webkit-text-size-adjust:100%}
-header{padding:calc(14px + env(safe-area-inset-top)) 16px 10px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
-h1{font-family:'Reem Kufi','Cairo',sans-serif;font-size:21px;margin:0;color:var(--acc)}
-.badge{font-size:12px;padding:3px 10px;border-radius:99px;background:#e6efe9;color:var(--acc);white-space:nowrap}
-.badge.warn{background:#f6e6d9;color:var(--acc2)}
-main{display:grid;gap:14px;padding:0 14px calc(24px + env(safe-area-inset-bottom));max-width:1100px;margin:0 auto}
-@media(min-width:820px){main{grid-template-columns:minmax(0,520px) minmax(0,1fr);align-items:start}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.target{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.sym{font-family:'Aref Ruqaa','Cairo',serif;font-size:56px;line-height:1;min-width:64px;text-align:center;color:var(--acc2)}
-.tname{font-size:14px;color:var(--mut)}
-.prog{height:8px;background:#eadfca;border-radius:99px;overflow:hidden;margin-top:6px}
-.prog i{display:block;height:100%;background:var(--ok);width:0}
-#cv{display:block;width:100%;aspect-ratio:1/1;background:#fffef9;border:2px solid var(--line);border-radius:14px;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-button{font-family:inherit;font-size:15px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;flex:1 1 140px}
-button:active{transform:scale(.98)}
-.hint{font-size:13px;color:var(--mut);line-height:1.7;margin:8px 2px 0}
-h2{font-family:'Reem Kufi','Cairo',sans-serif;font-size:16px;margin:14px 0 6px;color:var(--acc)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
-.cell{padding:6px 2px;text-align:center;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-family:'Aref Ruqaa','Cairo',serif;font-size:24px;line-height:1.1}
-.cell small{display:block;font-family:'Cairo',sans-serif;font-size:10px;color:var(--mut)}
-.cell.cur{border-color:var(--acc2);box-shadow:0 0 0 2px var(--acc2) inset}
-.cell.done{background:#e6efe9;border-color:#b7d3c3}
-.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
-label{font-size:12px;color:var(--mut);display:block}
-select{width:100%;font-family:inherit;font-size:14px;padding:8px;border-radius:10px;border:1px solid var(--line);background:#fff}
-.note{font-size:12px;color:var(--mut);line-height:1.8;border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
-.sym.pop{animation:pop .5s ease}
-@keyframes pop{0%{transform:scale(1.5);color:var(--ok)}100%{transform:scale(1)}}
-.ask{font-size:12px;color:var(--acc);font-weight:700}
-#tsym{border:3px solid var(--acc2);border-radius:16px;padding:6px 12px;background:#fff3ea;animation:glowp 2.2s ease-in-out infinite}
-@keyframes glowp{0%,100%{box-shadow:0 0 0 0 rgba(180,87,42,.45)}50%{box-shadow:0 0 14px 5px rgba(180,87,42,.35)}}
-#spot.glow{animation:spotg 1s ease-in-out infinite}
-@keyframes spotg{0%,100%{border-color:#ffb703;box-shadow:0 0 0 9999px rgba(29,42,51,.72),0 0 0 0 rgba(255,183,3,.9)}50%{border-color:#fff;box-shadow:0 0 0 9999px rgba(29,42,51,.72),0 0 24px 10px rgba(255,183,3,.85)}}
-#arrow{position:fixed;z-index:23;display:none;font-size:34px;line-height:1;color:#ffb703;text-shadow:0 2px 6px rgba(0,0,0,.55);animation:bob .8s ease-in-out infinite;pointer-events:none}
-@keyframes bob{50%{transform:translateY(-8px)}}
-#tourblock{position:fixed;inset:0;z-index:20;display:none}
-#spot{position:fixed;z-index:21;border:3px solid #ffb703;border-radius:14px;box-shadow:0 0 0 9999px rgba(29,42,51,.72);pointer-events:none;transition:all .25s;display:none}
-#tip{position:fixed;z-index:22;background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);display:none;width:min(340px,calc(100vw - 24px))}
-#tip h3{margin:0 0 4px;font-size:16px;color:var(--acc);font-family:'Reem Kufi','Cairo',sans-serif}
-#tip p{margin:0 0 8px;font-size:15px;line-height:1.8}
-#tip .tn{font-size:12px;color:var(--mut)}
-#tip .tb{display:flex;gap:8px;align-items:center;margin-top:6px}
-#tip .tb button{padding:7px 14px;font-size:14px}
-#tip .tb .skip{margin-inline-start:auto;border:0;background:none;color:var(--mut);font-size:12.5px;padding:4px;text-decoration:underline}
-#tip label{display:flex;gap:6px;align-items:center;font-size:12.5px;margin:4px 0 2px}
-#toast{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:90%;background:#1d2a33;color:#fff;padding:9px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
-#toast.on{opacity:.95}
-.modes{display:flex;gap:6px;margin-bottom:10px;background:#efe7d8;padding:4px;border-radius:12px}
-.modes button{flex:1;padding:8px;border:0;background:transparent;font-weight:700;color:var(--mut)}
-.modes button.on{background:var(--acc);color:#fff}
-body.txt #tsym{font-family:'Cairo',sans-serif;font-size:22px;line-height:1.7;min-width:0;text-align:right;flex:1;animation:none;color:var(--ink);background:#fff8ef}
-body.txt .target{flex-direction:column-reverse;align-items:stretch}
-body.txt main{grid-template-columns:1fr}
-.slist{display:grid;gap:6px}
-.sl{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-size:15px;line-height:1.6}
-.sl.cur{border-color:var(--acc2);box-shadow:0 0 0 2px var(--acc2) inset}
-.sl.done{background:#e6efe9;border-color:#b7d3c3}
-.sl.done::after{content:' ✓';color:var(--ok);font-weight:700}
-.own{display:flex;gap:6px;margin-top:8px}.own input{flex:1;font-family:inherit;font-size:14px;padding:8px;border-radius:10px;border:1px solid var(--line)}
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>:root{--ink:#16202b;--muted:#66717d;--line:#d9dee4;--paper:#fbfaf7;--acc:#0e6b5c;--warn:#b5462f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 'Cairo',sans-serif}
+header{padding:12px 16px 4px;max-width:1000px;margin:0 auto}
+h1{margin:0;font-size:22px}
+.sub{color:var(--muted);font-size:14px}
+main{max-width:1000px;margin:0 auto;padding:6px 16px 28px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:inherit;font-size:16px;min-height:44px;padding:6px 14px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+#target{font-family:'Amiri',serif;font-size:34px;font-weight:700;color:var(--acc)}
+.pw{display:inline-flex;direction:rtl;align-items:flex-start}.pw sup{font-size:.6em;line-height:1;margin-inline-end:1px}
+.rt{display:inline-flex;direction:rtl;align-items:flex-end}.rad{display:inline-block;transform:scaleX(-1)}.ov{border-top:2px solid currentColor;padding:0 2px;line-height:1.1}
+.neg sup{font-size:.6em;line-height:1}.dec{display:inline-flex;direction:ltr;align-items:baseline}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.8em}.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+#result{min-height:70px;display:flex;flex-wrap:wrap;gap:2px;align-items:center;font-family:'Amiri',serif;font-size:38px;line-height:1.4}
+#result .num{display:inline-flex;direction:ltr}
+#result .sym{padding:0 4px;border-radius:6px;cursor:pointer;border-bottom:3px solid transparent}
+#result .sym.low{border-bottom-color:var(--warn)}
+#result .sym.sel{background:#e3f1ee}
+#result .ph{color:var(--muted);font:15px 'Cairo',sans-serif}
+#alts{display:flex;gap:8px;flex-wrap:wrap;min-height:44px;margin:6px 0}
+#alts button{font-family:'Amiri',serif;font-size:24px;min-width:52px}
+#alts button small{display:block;font:11px 'Cairo',sans-serif;color:var(--muted)}
+.hint{color:var(--muted);font-size:14px}
+.pad{border:1px solid var(--line);border-radius:12px;background:#fff;touch-action:none}
+canvas{display:block;width:100%;height:44vh;min-height:240px;border-radius:12px;touch-action:none}
+#status{color:var(--muted);font-size:14px;margin-inline-start:auto}
+table{border-collapse:collapse;width:100%;margin-top:8px}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start}
+td.eq{font-family:'Amiri',serif;font-size:22px}
+.ok{color:var(--acc);font-weight:700}.bad{color:var(--warn);font-weight:700}
+.note{color:var(--muted);font-size:13px;line-height:1.8}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.big{font-size:18px;line-height:1.9}
+.bar{height:8px;background:#e6efe9;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
 </style>
 </head>
 <body>
 <header>
-  <div><h1>جمع عينات الكتابة اليدوية</h1><div style="font-size:12px;opacity:.75;margin-top:2px">مشروع أ. محمد حسن المتولي — السبورة الرياضية العربية</div></div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge" id="sync">محلي</span><span class="badge" id="all" style="display:none"></span><span class="badge" id="total">٠ عينة اليوم</span><button id="help" style="padding:3px 12px;font-size:12px;border-radius:99px">طريقة الاستخدام</button></div>
+  <h1>شاركنا بخط يدك</h1>
+  <div class="sub">جلسة واحدة قصيرة (نحو ٤ دقائق): ١٣ معادلة ثم ٤ جمل عربية عادية. اكتب كلًا منها بخطك المعتاد كما تكتب على السبورة، بالحجم والسرعة الطبيعيين، ثم اضغط «التالي». القلم على الجهاز اللوحي أفضل، والإصبع مقبول. لا اسم ولا بريد ولا هاتف.</div>
 </header>
 <main>
-  <section class="card" id="about">
-    <div style="font-weight:700;margin-bottom:4px">عن هذه الصفحة</div>
-    <div class="note" style="border:0;margin:0;padding:0">
-      صفحة تعليمية غير ربحية يديرها <b>أ. محمد حسن المتولي</b>، معلم رياضيات، لجمع عينات من خط اليد للأرقام والحروف والرموز الرياضية العربية، بهدف تدريب محرّك يحوّل المعادلة المكتوبة بالقلم إلى معادلة عربية منسّقة داخل «محرر المعادلات العربي» و«السبورة الرياضية العربية».
-      <b>لا تطلب هذه الصفحة اسماً ولا بريداً ولا رقم هاتف ولا كلمة مرور ولا أي بيانات مالية</b>، ولا تُنزّل ملفات ولا تفتح صفحات أخرى. كل ما تفعله أن تعرض لك رمزاً لتكتبه بيدك.
+  <div class="card" id="test">
+    <div class="row" id="startRow">
+      <label>اليد <select id="hand"><option value="r">اليمنى</option><option value="l">اليسرى</option></select></label>
+      <button id="start" class="pri">ابدأ</button>
+      <button id="newWriter">كاتب جديد على هذا الجهاز</button>
+      <span class="hint">رمز الكاتب: <span id="wid"></span></span>
     </div>
-  </section>
-  <section class="card">
-    <div class="modes" role="tablist"><button id="mSym" type="button" class="on">رموز</button><button id="mTxt" type="button">جمل عربية</button></div>
-    <div class="target">
-      <div><div class="tname" id="tname">&nbsp;</div><div class="prog"><i id="pbar"></i></div><div class="tname" id="pcount"></div></div>
-      <div class="sym" id="tsym">؟</div>
+    <div class="row" id="taskRow" hidden>
+      <span id="prog" class="hint"></span><span>اكتب:</span><span id="target"></span>
+      <span style="flex:1"></span><button id="skip">تخطٍّ</button><button id="next" class="pri">التالي</button>
     </div>
-    <canvas id="cv"></canvas>
-    <div class="row">
-      <button class="pri" id="save">حفظ والتالي</button>
-      <button id="undo">تراجع عن آخر خط</button>
-      <button id="clr">مسح</button>
-      <button id="skip">تخطٍّ</button>
-    </div>
-    <p class="hint" id="hint">اكتب الرمز بيدك كما تكتبه عادةً على السبورة، بحجم طبيعي في وسط المربع، ولا تحاول تقليد شكل الرمز المعروض. اكتب كل نقطة أو خط كما تفعل عادةً، فترتيب الخطوط وسرعتها يُسجَّلان أيضاً.</p>
-  </section>
-  <section class="card">
-    <div class="meta">
-      <div><label for="role">أنا</label><select id="role"><option value="teacher">معلم</option><option value="student">طالب</option><option value="other">آخر</option></select></div>
-      <div><label for="hand">اليد</label><select id="hand"><option value="r">اليمنى</option><option value="l">اليسرى</option></select></div>
-    </div>
-    <label style="margin-bottom:6px"><input type="checkbox" id="palm" checked> تجاهل لمس الكف عند استخدام القلم</label>
-    <div id="groups"></div>
-    <div class="note">
-      تُحفظ حركة القلم والرمز فقط، بلا أسماء ولا صور. رمز الكاتب: <b id="wid"></b>. لا تُشرك طلاباً إلا بإذن المدرسة وأولياء الأمور.
-      تُرسل العينات تلقائياً بعد كل حفظ، وإن انقطع الإنترنت تبقى على هذا الجهاز وتُرسل عند عودته.
-      <div class="row"><button id="copy">نسخ العينات غير المُرسلة (احتياطي)</button></div>
-      <div class="row"><a href="test.html">جرّب اختبار التعرف على المعادلات المكتوبة باليد (١٣ معادلة، نحو ٤ دقائق)</a></div>
-    </div>
-  </section>
+    <div class="bar" id="barw" hidden><i id="bar"></i></div>
+    <div id="report" hidden></div>
+  </div>
+  <div class="row" style="margin-bottom:8px">
+    <button id="undo">تراجع</button><button id="clear">مسح</button>
+    <label class="hint"><input type="checkbox" id="palm" checked> تجاهل لمس الكف عند استخدام القلم</label>
+  </div>
+  <div class="pad"><canvas id="cv"></canvas></div>
+  <p class="note">صفحة غير ربحية لمشروع «محرك التعرف على الخط اليدوي الرياضي العربي» (أ. محمد حسن المتولي، معلم رياضيات). تُحفظ حركة القلم والمعادلة أو الجملة المطلوبة فقط، بلا أسماء ولا صور، مع رمز عشوائي للكاتب. إن انقطع الإنترنت تبقى العينات على جهازك وتُرسل عند عودته. للتدرّب على الرموز المفردة: <a href="symbols.html">صفحة الرموز</a>.</p>
 </main>
-<div id="tourblock"></div>
-<div id="spot"></div>
-<div id="arrow">▲</div>
-<div id="tip" role="dialog" aria-live="polite">
-  <div class="tn" id="tn"></div>
-  <h3 id="th"></h3>
-  <p id="tp"></p>
-  <label id="tnl" style="display:none"><input type="checkbox" id="gnever"> لا تُظهر هذه الجولة عند الفتح مجدداً</label>
-  <div class="tb"><button id="tprev">السابق</button><button class="pri" id="tnext" style="flex:0 0 auto">التالي</button><button class="skip" id="tskip">تخطٍّ</button></div>
-</div>
-<div id="toast"></div>
 <script>
-(function(){
-'use strict';
-const $=s=>document.querySelector(s);
-const GOAL=50;
-const GROUPS=[
- {n:'الأرقام الهندية',i:'٠١٢٣٤٥٦٧٨٩'.split('')},
- {n:'العمليات والمقارنة',i:['+','−','×','÷','=','<','>','≤','≥','≠','±','(',')','/','%','،','.',':','∞','√']},
- {n:'حروف شائعة في الرياضيات',i:'س ص ع ف ل ك ن م ه و ي ا ب ج د ر ز ح ط ق ث'.split(' ')},
- {n:'بقية الحروف',i:'ت خ ذ ش ض ظ غ ء ة ى ؤ ئ'.split(' ')},
- {n:'رموز هندسية وجبرية',i:['∠','∥','⊥','∴','∵','∈','∉','⊂','∪','∩','π','θ','Δ','→','⇒','⇔','°','′','∑','∫']}
+{
+// جلسة موحدة: ١٣ معادلة تغطي الأرقام والرموز والحروف والبنية، ثم ٤ جمل عربية. تُحفظ كل منها بنوعها (EXP / TXT) في الجدول نفسه.
+const TESTS = ['٢س + ٣ = ١١','٥ص − ٧ = ١٨','٣٦ ÷ ع = ٩','٤ × ٦ ≠ ٢٥','٢ ( س − ٣ ) ≥ ١٠','٧٥ + ٢٥ = ١٠٠',
+  '٣− + ٨،٥ = ٥،٥','√٤٩ = ٧','٩٨٧ − ٦٥٤ = ٣٣٣','∠ ا ب ج = ٩٠ °','ا ب ∥ ج د','( س + ١ )^٢ = ٢^٣ + ١','٣/٤ + ١/٤ = ١'];
+const POOL = [
+'أوجد قيمة س في المعادلة التالية','احسب مساحة المستطيل الذي طوله ثمانية سنتيمترات','ما ناتج جمع العددين الصحيحين','مثّل الدالة بيانيًا على المستوى الإحداثي',
+'صف الشكل بالكلمات ثم احسب المحيط','إذا كان س عددًا زوجيًا فإن س زائد واحد عدد فردي','نحل المعادلة لإيجاد قيمة المجهول','اكتب الناتج في أبسط صورة',
+'الزاوية القائمة قياسها تسعون درجة','مجموع زوايا المثلث مئة وثمانون درجة','أي عدد أس صفر يساوي واحدًا','العدد السالب أصغر من الصفر',
+'النسبة المئوية جزء من مئة','الدالة تربط كل عنصر بصورة واحدة فقط','حجم المكعب يساوي طول الحرف أس ثلاثة','نرسم المستقيم العمودي على القطعة من منتصفها',
+'نقرب الناتج إلى أقرب عشرة','تحقق من صحة الحل بالتعويض','صحح الخطأ في العبارة الآتية','اقرأ السؤال جيدًا قبل الإجابة',
+'اكتبوا الواجب في دفاتركم','اعمل مع مجموعتك لحل النشاط','أحسنت يا بطل إجابتك صحيحة','من يستطيع أن يشرح الحل لزملائه',
+'الجذر التربيعي للعدد ستة عشر يساوي أربعة','المتوسط الحسابي هو مجموع القيم مقسومًا على عددها','المنوال هو القيمة الأكثر تكرارًا','الوسيط هو القيمة التي تتوسط البيانات المرتبة',
+'مقياس الرسم يوضح النسبة بين الطول في الخريطة والطول الحقيقي','قطر الدائرة ضعف نصف القطر','محيط الدائرة يساوي اثنين ط نق','المضلع المنتظم أضلاعه متساوية',
+'ننقل الحد إلى الطرف الآخر فتتغير إشارته','نضرب الطرفين في العدد نفسه فتبقى المعادلة صحيحة','نحلل العبارة إلى عواملها الأولية','المتباينة تعبر عن علاقة عدم المساواة',
+'الصباح الباكر وقت جميل للمذاكرة','أبراج الكويت معلم سياحي مشهور','النخلة شجرة مباركة تعطي التمر','الجمل سفينة الصحراء',
+'غرد العصفور على غصن الشجرة','ثلاثة ثعالب خرجت من الغابة','الظبي حيوان رشيق يعيش في البادية','ضحك الضيف ضحكة عالية',
+'ظهر الهلال في السماء الصافية','خبز الخباز الخبز الطازج','سأل المسؤول عن موعد الاجتماع','لؤلؤة لامعة في قاع البحر',
+'صباح الخير يا أصدقائي','الجو جميل والسماء صافية','هاتفي يحتاج إلى شحن','العلم نور والجهل ظلام',
+'من جد وجد ومن زرع حصد','الصبر مفتاح الفرج','الوقت كالسيف إن لم تقطعه قطعك','خير الكلام ما قل ودل',
+'لا تؤجل عمل اليوم إلى الغد','الصديق وقت الضيق','الذئب حيوان مفترس يعيش في جماعات','زرعنا شجرة ليمون في الحديقة',
+'الصحراء قليلة الأمطار شديدة الحرارة','الأسنان تحتاج إلى عناية يومية','بقي يومان على نهاية الأسبوع','يجب أن نحترم المعلم والزملاء',
+'في التأني السلامة وفي العجلة الندامة','قارة آسيا أكبر القارات مساحة','الكتاب خير جليس في الزمان','المدرسة بيتنا الثاني',
+'تبدأ الحصة الأولى في السابعة والنصف','نحافظ على نظافة الصف والمدرسة','رفع الطالب يده ليجيب عن السؤال','أنهى الطلاب الاختبار قبل نهاية الحصة',
+'ذهبت العائلة إلى الشاطئ يوم الجمعة','يهطل المطر في فصل الشتاء','أزهرت الورود في الربيع','تغرب الشمس في الأفق البعيد',
+'اشترى أبي سيارة جديدة','قرأت قصة ممتعة عن الفضاء','ساعدت أمي في ترتيب المطبخ','لعب الأولاد كرة القدم في الملعب',
+'يحب الأطفال الحلوى والعصير','سافر أخي إلى بلد بعيد للدراسة','أطفأنا الأنوار قبل النوم','فتح البائع المحل في الصباح',
+'يزور الناس المتحف في العطلة','عادت الطيور المهاجرة إلى أعشاشها','شرب الولد كوبًا من الحليب','أحب وطني وأفتخر بتاريخه',
+'كان الحارس يقف عند البوابة الكبيرة','يجتمع المعلمون في قاعة المدرسة','استخدمنا المسطرة لرسم الخط المستقيم','وضعت الكتب في الحقيبة المدرسية',
+'قال المعلم إن النجاح يحتاج إلى اجتهاد','يعيش السمك في الماء ويتنفس بالخياشيم','الحديد معدن صلب يتمدد بالحرارة','يدور القمر حول الأرض كل شهر',
+'تتكون المياه من الهيدروجين والأكسجين','ينمو النبات بالماء وأشعة الشمس','القلب يضخ الدم إلى أنحاء الجسم','الأرض كوكب يدور حول الشمس',
+'خرج الصيادون في الفجر إلى البحر','اجتهد زميلي فحصل على الدرجة الكاملة','ضاع المفتاح فبحثنا عنه طويلًا','طرق أحدهم الباب ففتحه أخي',
+'عقدنا اجتماعًا قصيرًا في نهاية اليوم','أرسل المدير تعميمًا إلى جميع المعلمين','نشكر كل من ساهم في إنجاح هذا العمل','تقبلوا فائق الاحترام والتقدير'
 ];
-const NAMES={'+':'زائد','−':'ناقص','×':'ضرب','÷':'قسمة','=':'يساوي','<':'أصغر من','>':'أكبر من','≤':'أصغر من أو يساوي','≥':'أكبر من أو يساوي','≠':'لا يساوي','±':'زائد أو ناقص','(':'قوس الفتح','١':'الرقم واحد','٠':'الرقم صفر',')':'قوس الإغلاق','/':'شرطة مائلة','%':'نسبة مئوية','،':'فاصلة','.':'نقطة',':':'نقطتان','∞':'ما لا نهاية','√':'جذر','∠':'زاوية','∥':'يوازي','⊥':'عمودي','∴':'إذن','∵':'لأن','∈':'ينتمي','∉':'لا ينتمي','⊂':'مجموعة جزئية','∪':'اتحاد','∩':'تقاطع','π':'باي','θ':'ثيتا','Δ':'دلتا','→':'سهم','⇒':'يؤدي إلى','⇔':'يكافئ','°':'درجة','′':'شرطة صغيرة','∑':'مجموع','∫':'تكامل'};
-const SENTC=[["الزاوية القائمة قياسها تسعون درجة", "رياضيات"], ["مجموع زوايا المثلث يساوي مئة وثمانين درجة", "رياضيات"], ["نحل المعادلة لإيجاد قيمة المجهول", "رياضيات"], ["الكسر العشري يمكن كتابته على صورة كسر اعتيادي", "رياضيات"], ["مساحة المستطيل تساوي الطول في العرض", "رياضيات"], ["نضرب طرفي المعادلة في العدد نفسه", "رياضيات"], ["المحيط هو مجموع أطوال أضلاع الشكل", "رياضيات"], ["الجذر التربيعي لتسعة يساوي ثلاثة", "رياضيات"], ["نرسم المستقيم العمودي على القطعة من منتصفها", "رياضيات"], ["ما قيمة س التي تحقق المعادلة", "رياضيات"], ["اكتب الناتج في أبسط صورة", "رياضيات"], ["نوجد الوسيط والمنوال والمتوسط الحسابي", "رياضيات"], ["الدالة الخطية تمثل بخط مستقيم", "رياضيات"], ["نطبق نظرية فيثاغورس في المثلث القائم", "رياضيات"], ["المضلع التكراري يوضح توزيع البيانات", "رياضيات"], ["احسب حجم الأسطوانة بدلالة نصف القطر", "رياضيات"], ["التقدير يعطينا قيمة قريبة من الناتج", "رياضيات"], ["نكتب الأعداد من الأكبر إلى الأصغر", "رياضيات"], ["الأعداد النسبية تشمل الصحيحة والكسرية", "رياضيات"], ["ارسم الشكل ثم حدد عليه المعطيات", "رياضيات"], ["خمسة وعشرون زائد سبعة عشر يساوي اثنين وأربعين", "رياضيات"], ["ما العدد الذي إذا ضرب في نفسه أعطى ستة عشر", "رياضيات"], ["في هذا الدرس نتعلم كيف نحسب المساحة", "رياضيات"], ["المثلث المتطابق الأضلاع زواياه متساوية", "رياضيات"], ["الزاويتان المتكاملتان مجموعهما مئة وثمانون درجة", "رياضيات"], ["الزاويتان المتتامتان مجموعهما تسعون درجة", "رياضيات"], ["قطر الدائرة يساوي ضعف نصف قطرها", "رياضيات"], ["محيط الدائرة يساوي ضعف ط في نصف القطر", "رياضيات"], ["مساحة الدائرة تساوي ط في مربع نصف القطر", "رياضيات"], ["مساحة المثلث نصف القاعدة في الارتفاع", "رياضيات"], ["متوازي الأضلاع فيه كل ضلعين متقابلين متوازيان", "رياضيات"], ["المعين أضلاعه الأربعة متطابقة", "رياضيات"], ["شبه المنحرف له ضلعان متوازيان فقط", "رياضيات"], ["المربع مستطيل أضلاعه متساوية", "رياضيات"], ["حجم المكعب يساوي طول الحرف أس ثلاثة", "رياضيات"], ["المساحة الجانبية للمنشور تساوي محيط القاعدة في الارتفاع", "رياضيات"], ["العدد الأولي له قاسمان فقط", "رياضيات"], ["العدد الزوجي يقبل القسمة على اثنين", "رياضيات"], ["العامل المشترك الأكبر للعددين ستة وتسعة هو ثلاثة", "رياضيات"], ["المضاعف المشترك الأصغر لأربعة وستة هو اثنا عشر", "رياضيات"], ["النسبة المئوية جزء من مئة", "رياضيات"], ["احسب خمسة عشر بالمئة من الثمن", "رياضيات"], ["نحول الكسر الاعتيادي إلى كسر عشري", "رياضيات"], ["نختصر الكسر بقسمة البسط والمقام على العدد نفسه", "رياضيات"], ["البسط فوق خط الكسر والمقام تحته", "رياضيات"], ["العدد السالب أصغر من الصفر", "رياضيات"], ["القيمة المطلقة لأي عدد ليست سالبة", "رياضيات"], ["خط الأعداد يمتد بلا نهاية في الاتجاهين", "رياضيات"], ["نرتب الأعداد الصحيحة على خط الأعداد", "رياضيات"], ["ميل المستقيم يساوي التغير الرأسي على التغير الأفقي", "رياضيات"], ["المقطع الصادي هو نقطة تقاطع المستقيم مع محور الصادات", "رياضيات"], ["المستوى الإحداثي يتكون من محورين متعامدين", "رياضيات"], ["نقطة الأصل إحداثياها صفر وصفر", "رياضيات"], ["نعوض بقيمة س في المعادلة للتحقق من الحل", "رياضيات"], ["المتباينة لها عدد لا نهائي من الحلول", "رياضيات"], ["عند الضرب في عدد سالب نعكس إشارة المتباينة", "رياضيات"], ["نجمع الحدود المتشابهة في المقدار الجبري", "رياضيات"], ["المعامل هو العدد المضروب في المتغير", "رياضيات"], ["الحد الثابت لا يحتوي على متغير", "رياضيات"], ["نحلل المقدار بإخراج العامل المشترك", "رياضيات"], ["مربع مجموع حدين يساوي مربع الأول زائد ضعف حاصل ضربهما زائد مربع الثاني", "رياضيات"], ["الفرق بين مربعين يحلل إلى حاصل ضرب قوسين", "رياضيات"], ["المعادلة التربيعية قد يكون لها جذران", "رياضيات"], ["المميز يحدد عدد حلول المعادلة التربيعية", "رياضيات"], ["النظام يتكون من معادلتين في متغيرين", "رياضيات"], ["نحل النظام بطريقة الحذف أو التعويض", "رياضيات"], ["الاحتمال عدد بين الصفر والواحد", "رياضيات"], ["احتمال الحدث المؤكد يساوي واحداً", "رياضيات"], ["احتمال الحدث المستحيل يساوي صفراً", "رياضيات"], ["نرمي حجر النرد مرة واحدة ونسجل النتيجة", "رياضيات"], ["فضاء العينة هو جميع النواتج الممكنة", "رياضيات"], ["المدى هو الفرق بين أكبر قيمة وأصغر قيمة", "رياضيات"], ["نمثل البيانات بالأعمدة أو بالقطاعات الدائرية", "رياضيات"], ["التكرار هو عدد مرات ظهور القيمة", "رياضيات"], ["المتتابعة الحسابية لها أساس ثابت", "رياضيات"], ["الحد العام يعطينا أي حد في المتتابعة", "رياضيات"], ["النسبة المثلثية جيب الزاوية يساوي المقابل على الوتر", "رياضيات"], ["جيب تمام الزاوية يساوي المجاور على الوتر", "رياضيات"], ["ظل الزاوية يساوي المقابل على المجاور", "رياضيات"], ["التحويل الهندسي يشمل الانعكاس والدوران والانسحاب", "رياضيات"], ["صورة النقطة بالانعكاس في محور السينات", "رياضيات"], ["الشكلان المتشابهان أضلاعهما المتناظرة متناسبة", "رياضيات"], ["مقياس الرسم يوضح النسبة بين الطول في الخريطة والطول الحقيقي", "رياضيات"], ["السرعة تساوي المسافة مقسومة على الزمن", "رياضيات"], ["نقرب الناتج إلى أقرب عشرة", "رياضيات"], ["الجزء العشري يأتي بعد الفاصلة العشرية", "رياضيات"], ["الأس يدل على عدد مرات ضرب الأساس في نفسه", "رياضيات"], ["أي عدد أس صفر يساوي واحداً", "رياضيات"], ["الصورة العلمية تسهل كتابة الأعداد الكبيرة", "رياضيات"], ["المجموعة الخالية لا تحتوي على أي عنصر", "رياضيات"], ["تقاطع مجموعتين هو العناصر المشتركة بينهما", "رياضيات"], ["اتحاد مجموعتين يضم جميع عناصرهما", "رياضيات"], ["الدالة تربط كل عنصر بصورة واحدة فقط", "رياضيات"], ["مجال الدالة هو مجموعة القيم المسموح بها", "رياضيات"], ["المنحنى يقطع محور السينات عند جذور المعادلة", "رياضيات"], ["الهرم له قاعدة واحدة وأوجه جانبية مثلثة", "رياضيات"], ["المخروط له قاعدة دائرية ورأس واحد", "رياضيات"], ["الكرة جميع نقاط سطحها على بعد ثابت من مركزها", "رياضيات"], ["المستقيمان المتوازيان لا يتقاطعان أبداً", "رياضيات"], ["منصف الزاوية يقسمها إلى زاويتين متطابقتين", "رياضيات"], ["يتكون الجسم من خلايا كثيرة", "علوم"], ["تدور الأرض حول الشمس في سنة كاملة", "علوم"], ["الماء ضروري لحياة الإنسان والحيوان والنبات", "علوم"], ["يغلي الماء عند مئة درجة مئوية", "علوم"], ["يتجمد الماء عند درجة الصفر", "علوم"], ["تصنع النباتات غذاءها بعملية البناء الضوئي", "علوم"], ["القلب يضخ الدم إلى جميع أجزاء الجسم", "علوم"], ["الرئتان عضوا التنفس في الإنسان", "علوم"], ["القمر يدور حول الأرض", "علوم"], ["الضوء أسرع من الصوت", "علوم"], ["المغناطيس يجذب الحديد ولا يجذب الخشب", "علوم"], ["الهواء خليط من غازات عدة أهمها الأكسجين", "علوم"], ["الكهرباء تسري في الأسلاك النحاسية", "علوم"], ["الجاذبية تجعل الأجسام تسقط نحو الأرض", "علوم"], ["تتكون المادة من ذرات صغيرة جداً", "علوم"], ["الحرارة تنتقل من الجسم الساخن إلى البارد", "علوم"], ["الصخور تتفتت بفعل الرياح والمياه", "علوم"], ["الدماغ يتحكم في حركة الجسم", "علوم"], ["الأسنان تحتاج إلى عناية يومية", "علوم"], ["النحل يصنع العسل من رحيق الأزهار", "علوم"], ["الحوت حيوان ثديي يعيش في البحر", "علوم"], ["الصقر طائر سريع حاد البصر", "علوم"], ["الضفدع يعيش في الماء وعلى اليابسة", "علوم"], ["تحتاج البذرة إلى الماء والهواء لتنبت", "علوم"], ["الغذاء الصحي يحتوي على الخضروات والفواكه", "علوم"], ["النوم المبكر يحافظ على صحة الجسم", "علوم"], ["الرياضة تقوي العضلات والعظام", "علوم"], ["غسل اليدين يقي من الأمراض", "علوم"], ["الشمس نجم يعطينا الضوء والحرارة", "علوم"], ["الكواكب تدور حول الشمس في مدارات", "علوم"], ["يحدث الكسوف عندما يحجب القمر الشمس", "علوم"], ["البركان يقذف الحمم من باطن الأرض", "علوم"], ["الزلزال اهتزاز مفاجئ في القشرة الأرضية", "علوم"], ["الغيوم تتكون من قطرات ماء صغيرة", "علوم"], ["المطر يروي الأرض والزرع", "علوم"], ["الصحراء قليلة الأمطار شديدة الحرارة", "علوم"], ["الظبي حيوان رشيق يعيش في البادية", "علوم"], ["ثلاثة ثعالب خرجت من الغابة", "علوم"], ["الذئب حيوان مفترس يعيش في جماعات", "علوم"], ["غرد العصفور على غصن الشجرة", "علوم"], ["اللغة العربية لغة القرآن الكريم", "لغة عربية"], ["قرأت كتاباً مفيداً عن تاريخ الحضارة الإسلامية", "لغة عربية"], ["الفعل الماضي يدل على حدث انتهى", "لغة عربية"], ["الاسم يدل على إنسان أو حيوان أو جماد", "لغة عربية"], ["المبتدأ والخبر يكونان الجملة الاسمية", "لغة عربية"], ["الفاعل مرفوع دائماً", "لغة عربية"], ["حروف الجر تجر الاسم الذي بعدها", "لغة عربية"], ["التاء المربوطة تكتب في آخر الاسم", "لغة عربية"], ["الهمزة تكتب على الألف أو الواو أو الياء", "لغة عربية"], ["كتب الطالب الدرس بخط جميل", "لغة عربية"], ["رسم الفنان لوحة رائعة للبحر", "لغة عربية"], ["ضحك الضيف ضحكة عالية", "لغة عربية"], ["ذهب الأطفال إلى الشاطئ صباحاً", "لغة عربية"], ["خبز الخباز الخبز الطازج", "لغة عربية"], ["ظهر الهلال في السماء الصافية", "لغة عربية"], ["سأل المسؤول عن موعد الاجتماع", "لغة عربية"], ["جلس الجد في ظل الشجرة", "لغة عربية"], ["أشرقت الشمس على المدينة الهادئة", "لغة عربية"], ["هبت رياح شديدة في المساء", "لغة عربية"], ["اشترت أمي الخضار من السوق", "لغة عربية"], ["يحب أخي قراءة القصص القصيرة", "لغة عربية"], ["تعلمت السباحة في الصيف الماضي", "لغة عربية"], ["كانت الرحلة ممتعة ومفيدة", "لغة عربية"], ["نظم الطلاب حفلاً لتكريم المعلمين", "لغة عربية"], ["أهدى صديقي إلي قلماً جديداً", "لغة عربية"], ["فرحت كثيراً بنجاحي في الاختبار", "لغة عربية"], ["يسقي الفلاح الزرع في الصباح الباكر", "لغة عربية"], ["تعبر السفينة البحر نحو الميناء", "لغة عربية"], ["غنى الأطفال نشيد الصباح", "لغة عربية"], ["وصل القطار إلى المحطة متأخراً", "لغة عربية"], ["استيقظت مبكراً لأصلي الفجر", "لغة عربية"], ["الهدوء يساعد على التركيز", "لغة عربية"], ["المستشفى مبنى كبير في وسط المدينة", "لغة عربية"], ["الضوء الأخضر يعني أن الطريق مفتوح", "لغة عربية"], ["لؤلؤة لامعة في قاع البحر", "لغة عربية"], ["الكويت دولة عربية تقع في شمال غرب الخليج العربي", "اجتماعيات وبيئة"], ["عاصمة الكويت هي مدينة الكويت", "اجتماعيات وبيئة"], ["يحتفل الشعب الكويتي باليوم الوطني في الخامس والعشرين من فبراير", "اجتماعيات وبيئة"], ["نهر النيل أطول أنهار أفريقيا", "اجتماعيات وبيئة"], ["الخليج العربي غني بالنفط والثروات البحرية", "اجتماعيات وبيئة"], ["زرنا متحف الكويت الوطني في رحلة مدرسية", "اجتماعيات وبيئة"], ["أبراج الكويت معلم سياحي مشهور", "اجتماعيات وبيئة"], ["جزيرة فيلكا من أشهر الجزر الكويتية", "اجتماعيات وبيئة"], ["كان الغوص على اللؤلؤ مهنة الأجداد", "اجتماعيات وبيئة"], ["السفن الشراعية كانت وسيلة التجارة قديماً", "اجتماعيات وبيئة"], ["تقع مكة المكرمة في المملكة العربية السعودية", "اجتماعيات وبيئة"], ["مصر بلد عربي في شمال أفريقيا", "اجتماعيات وبيئة"], ["المحيط الهادئ أكبر محيطات العالم", "اجتماعيات وبيئة"], ["قارة آسيا أكبر القارات مساحة", "اجتماعيات وبيئة"], ["الخريطة تبين مواقع المدن والدول", "اجتماعيات وبيئة"], ["البوصلة تحدد الاتجاهات الأربعة", "اجتماعيات وبيئة"], ["الشرق والغرب والشمال والجنوب هي الجهات الأصلية", "اجتماعيات وبيئة"], ["يعمل المواطن على خدمة وطنه", "اجتماعيات وبيئة"], ["المحافظة على الممتلكات العامة واجب على الجميع", "اجتماعيات وبيئة"], ["التعاون بين الناس يبني المجتمع", "اجتماعيات وبيئة"], ["الأسرة هي أساس المجتمع", "اجتماعيات وبيئة"], ["احترام القانون يحفظ الأمن", "اجتماعيات وبيئة"], ["السوق القديم في الكويت يسمى سوق المباركية", "اجتماعيات وبيئة"], ["الصحراء تغطي مساحة واسعة من الجزيرة العربية", "اجتماعيات وبيئة"], ["النخلة شجرة مباركة تعطي التمر", "اجتماعيات وبيئة"], ["الجمل سفينة الصحراء", "اجتماعيات وبيئة"], ["يعيش الجمل في الصحراء ويتحمل العطش والحر", "اجتماعيات وبيئة"], ["الطقس اليوم حار والرطوبة مرتفعة", "اجتماعيات وبيئة"], ["يبدأ فصل الشتاء في شهر ديسمبر", "اجتماعيات وبيئة"], ["الأمطار تهطل على الكويت في فصل الشتاء", "اجتماعيات وبيئة"], ["الشمس تشرق من الشرق وتغرب من الغرب", "اجتماعيات وبيئة"], ["سافر والدي إلى مدينة جدة لزيارة أقاربه", "اجتماعيات وبيئة"], ["ذهبت مع أصدقائي إلى المكتبة العامة", "اجتماعيات وبيئة"], ["خرج الأولاد إلى الحديقة بعد الظهر", "اجتماعيات وبيئة"], ["المسجد الكبير من أبرز معالم مدينة الكويت", "اجتماعيات وبيئة"], ["يتكون العام من اثني عشر شهراً", "اجتماعيات وبيئة"], ["الأسبوع سبعة أيام", "اجتماعيات وبيئة"], ["اليوم أربع وعشرون ساعة", "اجتماعيات وبيئة"], ["نحتفل بالعيد مع الأهل والأصدقاء", "اجتماعيات وبيئة"], ["نزور الجيران ونسأل عن أحوالهم", "اجتماعيات وبيئة"], ["يا أبنائي راجعوا الدرس قبل الاختبار", "عبارات الصف"], ["أحسنت يا بطل إجابتك صحيحة", "عبارات الصف"], ["اكتبوا الواجب في دفاتركم", "عبارات الصف"], ["موعد الاختبار القصير يوم الأحد القادم", "عبارات الصف"], ["كتب المعلم المسألة على السبورة", "عبارات الصف"], ["يجب أن نحترم المعلم والزملاء", "عبارات الصف"], ["بعد انتهاء الحصة خرج الطلاب إلى الساحة", "عبارات الصف"], ["ضع علامة صح أمام العبارة الصحيحة", "عبارات الصف"], ["أكمل الجملة بما يناسبها من الكلمات", "عبارات الصف"], ["شكراً لكم على حسن استماعكم وانتباهكم", "عبارات الصف"], ["نسأل الله لكم التوفيق والنجاح", "عبارات الصف"], ["في الصف التاسع ندرس الهندسة والجبر", "عبارات الصف"], ["افتحوا الكتاب على الصفحة الخامسة والعشرين", "عبارات الصف"], ["حل التمارين من واحد إلى عشرة", "عبارات الصف"], ["اقرأ السؤال جيداً قبل الإجابة", "عبارات الصف"], ["أظهر خطوات الحل كاملة", "عبارات الصف"], ["اختر الإجابة الصحيحة من بين البدائل", "عبارات الصف"], ["صحح الخطأ في العبارة الآتية", "عبارات الصف"], ["قارن بين الشكلين واكتب ملاحظاتك", "عبارات الصف"], ["اشرح طريقتك في حل المسألة", "عبارات الصف"], ["فكر ثم ناقش زميلك ثم شارك الصف", "عبارات الصف"], ["اعمل مع مجموعتك لحل النشاط", "عبارات الصف"], ["من يستطيع أن يذكر مثالاً آخر", "عبارات الصف"], ["ارفع يدك قبل أن تتكلم", "عبارات الصف"], ["لا تنسوا إحضار الأدوات الهندسية غداً", "عبارات الصف"], ["استخدم المسطرة والفرجار في الرسم", "عبارات الصف"], ["تحقق من صحة الحل بالتعويض", "عبارات الصف"], ["راجع ورقة العمل في البيت", "عبارات الصف"], ["درجة الاختبار من عشرين", "عبارات الصف"], ["الواجب على المنصة الإلكترونية", "عبارات الصف"], ["انتبهوا إلى الإشارات عند الجمع والطرح", "عبارات الصف"], ["لا تستخدموا الآلة الحاسبة في هذا السؤال", "عبارات الصف"], ["اكتب الإجابة بخط واضح", "عبارات الصف"], ["أعد كتابة الكسر في صورة نسبة مئوية", "عبارات الصف"], ["ابدأ بالسؤال الذي تعرف إجابته", "عبارات الصف"], ["تبقى خمس دقائق على نهاية الاختبار", "عبارات الصف"], ["سلموا الأوراق إلى المراقب", "عبارات الصف"], ["نتيجة الاختبار تعلن الأسبوع القادم", "عبارات الصف"], ["الطالب المجتهد يراجع دروسه يومياً", "عبارات الصف"], ["حضور الطالب في الموعد دليل على الانضباط", "عبارات الصف"], ["نحافظ على نظافة مدرستنا وصفنا", "عبارات الصف"], ["جاء الطالب إلى المدرسة مبكراً", "عبارات الصف"], ["الحصة القادمة رياضيات في المختبر", "عبارات الصف"], ["اجتماع أولياء الأمور يوم الخميس", "عبارات الصف"], ["تهانينا للفائزين في مسابقة الرياضيات", "عبارات الصف"], ["صباح الخير يا أصدقائي", "حياة يومية"], ["كيف حالك اليوم", "حياة يومية"], ["الحمد لله على كل حال", "حياة يومية"], ["أتمنى لك يوماً سعيداً", "حياة يومية"], ["شربت كوباً من الحليب الدافئ", "حياة يومية"], ["تناولنا الغداء في بيت جدتي", "حياة يومية"], ["رتب غرفتك قبل الخروج", "حياة يومية"], ["أغلق الباب بهدوء من فضلك", "حياة يومية"], ["اتصل بي عندما تصل إلى البيت", "حياة يومية"], ["اشتريت حذاء رياضياً جديداً", "حياة يومية"], ["السيارة متوقفة أمام المنزل", "حياة يومية"], ["الحافلة تصل في السابعة صباحاً", "حياة يومية"], ["أحب لعب كرة القدم مع أصدقائي", "حياة يومية"], ["ذهبنا إلى البحر يوم الجمعة", "حياة يومية"], ["زرعنا شجرة ليمون في الحديقة", "حياة يومية"], ["القطة نائمة على الكرسي", "حياة يومية"], ["العصير بارد ولذيذ", "حياة يومية"], ["نسيت مفتاح البيت في السيارة", "حياة يومية"], ["هاتفي يحتاج إلى شحن", "حياة يومية"], ["الإنترنت بطيء هذا المساء", "حياة يومية"], ["أرسلت رسالة إلى أخي في الخارج", "حياة يومية"], ["موعد الطبيب يوم الثلاثاء", "حياة يومية"], ["اشتريت هدية لأمي بمناسبة عيد ميلادها", "حياة يومية"], ["الكتاب على الطاولة بجانب النافذة", "حياة يومية"], ["أطفئ النور قبل أن تنام", "حياة يومية"], ["الجو جميل والسماء صافية", "حياة يومية"], ["الطريق مزدحم في وقت الذروة", "حياة يومية"], ["المطعم مغلق يوم السبت", "حياة يومية"], ["وضعت الملابس في الخزانة", "حياة يومية"], ["غسلت الصحون بعد العشاء", "حياة يومية"], ["أحضرت الماء البارد للضيوف", "حياة يومية"], ["قضينا عطلة ممتعة في البر", "حياة يومية"], ["ينام الطفل مبكراً كل ليلة", "حياة يومية"], ["صنعت أختي كعكة شهية", "حياة يومية"], ["يقرأ أبي الجريدة كل صباح", "حياة يومية"], ["الساعة الآن الثامنة والنصف", "حياة يومية"], ["بقي يومان على نهاية الأسبوع", "حياة يومية"], ["ادخر جزءاً من مصروفك", "حياة يومية"], ["ساعد جارك إذا احتاج إليك", "حياة يومية"], ["ابتسامتك في وجه أخيك صدقة", "حياة يومية"], ["العلم نور والجهل ظلام", "أمثال وحكم"], ["من جد وجد ومن زرع حصد", "أمثال وحكم"], ["الصدق منجاة والكذب مهلكة", "أمثال وحكم"], ["الوقت كالسيف إن لم تقطعه قطعك", "أمثال وحكم"], ["خير الكلام ما قل ودل", "أمثال وحكم"], ["الصبر مفتاح الفرج", "أمثال وحكم"], ["في التأني السلامة وفي العجلة الندامة", "أمثال وحكم"], ["اطلبوا العلم من المهد إلى اللحد", "أمثال وحكم"], ["العقل السليم في الجسم السليم", "أمثال وحكم"], ["الجار قبل الدار", "أمثال وحكم"], ["لكل مجتهد نصيب", "أمثال وحكم"], ["رب أخ لك لم تلده أمك", "أمثال وحكم"], ["الصديق وقت الضيق", "أمثال وحكم"], ["القناعة كنز لا يفنى", "أمثال وحكم"], ["من سار على الدرب وصل", "أمثال وحكم"], ["النظافة من الإيمان", "أمثال وحكم"], ["درهم وقاية خير من قنطار علاج", "أمثال وحكم"], ["لا تؤجل عمل اليوم إلى الغد", "أمثال وحكم"], ["إذا كان الكلام من فضة فالسكوت من ذهب", "أمثال وحكم"], ["الاتحاد قوة والتفرق ضعف", "أمثال وحكم"]];
-const SENT=SENTC.map(x=>x[0]),SCAT={};SENTC.forEach(x=>SCAT[x[0]]=x[1]);const CATS=[...new Set(SENTC.map(x=>x[1]))];
-const ALL=[];GROUPS.forEach((g,gi)=>g.i.forEach(s=>ALL.push({s,gi})));
-const AR='٠١٢٣٤٥٦٧٨٩';const ad=n=>String(n).replace(/\d/g,d=>AR[d]);
-
-// ---- storage (always guarded) ----
-const mem={};
-function lsGet(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return mem[k]!==undefined?mem[k]:d}}
-function lsSet(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-let writer=lsGet('wid',null);if(!writer){writer=Math.random().toString(36).slice(2,8);lsSet('wid',writer)}
-$('#wid').textContent=writer;
-let counts=lsGet('cnt',{});let queue=lsGet('queue',[]);let today=0;
-$('#role').value=lsGet('role','teacher');$('#hand').value=lsGet('hand','r');$('#palm').checked=lsGet('palm',true);
-$('#role').onchange=e=>lsSet('role',e.target.value);$('#hand').onchange=e=>lsSet('hand',e.target.value);$('#palm').onchange=e=>lsSet('palm',e.target.checked);
-
-// ---- state ----
-let idx=0,strokes=[],cur=null,t0=0,penSeen=false,devType='';
-const HINT0=document.getElementById('hint').textContent;
-let mode=lsGet('mode','sym'),tq=(function(){const q=lsGet('tqueue',[]),f=lsGet('tfail',[]);if(f.length){f.forEach(x=>{x.tries=0;q.push(x)});lsSet('tqueue',q);lsSet('tfail',[])}q.forEach(x=>x.tries=0);return q})(),tdone=lsGet('tdone',{}),sentNow=null,gSent=0;
-const cv=$('#cv'),ctx=cv.getContext('2d');
-function cvH(w){return mode==='txt'?Math.round(Math.min(w*.6,Math.max(170,w/3))):w}
-function fit(){cv.style.aspectRatio='auto';const r0=cv.getBoundingClientRect();cv.style.height=cvH(r0.width)+'px';const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw()}
-function draw(){
-  const R0=cv.getBoundingClientRect(),w=R0.width,hh=R0.height;ctx.clearRect(0,0,w,hh);
-  ctx.save();ctx.strokeStyle='#e8dfcb';ctx.lineWidth=1;ctx.setLineDash([5,5]);
-  if(mode==='txt'){ctx.beginPath();ctx.moveTo(w*.03,hh*.66);ctx.lineTo(w*.97,hh*.66);ctx.stroke()}else{ctx.strokeRect(w*.12,w*.12,w*.76,w*.76);ctx.beginPath();ctx.moveTo(w*.12,w*.62);ctx.lineTo(w*.88,w*.62);ctx.stroke()}ctx.restore();
-  ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#14232b';ctx.fillStyle='#14232b';
-  const lw=mode==='txt'?Math.max(2.5,w/260):Math.max(3,w/95);
-  const all=cur?strokes.concat([cur]):strokes;
-  for(const st of all){
-    if(!st.length)continue;
-    if(st.length<3&&Math.hypot((st[st.length-1][0]-st[0][0])*w,(st[st.length-1][1]-st[0][1])*w)<3){ctx.beginPath();ctx.arc(st[0][0]*w,st[0][1]*w,lw*.9,0,6.3);ctx.fill();continue}
-    ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(st[0][0]*w,st[0][1]*w);
-    for(let i=1;i<st.length-1;i++){const mx=(st[i][0]+st[i+1][0])/2*w,my=(st[i][1]+st[i+1][1])/2*w;ctx.quadraticCurveTo(st[i][0]*w,st[i][1]*w,mx,my)}
-    const l=st[st.length-1];ctx.lineTo(l[0]*w,l[1]*w);ctx.stroke();
-  }
+const ENDPOINT = 'https://api.arabmathlab.com/', KEY = 'mt-7Qx9-hw2026';
+function showEq(el, t){
+  const esc = x => x.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+  // كتابة عربية كما في كتب الوزارة: الأس فوق يسار الأساس، والسالب صغير مرفوع يمين الرقم، والفاصلة العشرية ‚ (U+201A كما في خط المزيري)، والجذر والزاوية معكوسان، والجذر يفتح نحو اليسار وفوق ما تحته خط
+  el.innerHTML = esc(t).replace(/(\S+)\/(\S+)/g, '<span class="frac"><span>$1</span><span>$2</span></span>')
+    .replace(/(\S+)\^(\S+)/g, '<span class="pw"><span>$1</span><sup>$2</sup></span>')
+    .replace(/√(\S+)/g, '<span class="rt"><span class="rad">√</span><span class="ov">$1</span></span>')
+    .replace(/∠/g, '<span class="rad">∠</span>').replace(/ °/g, '°')
+    .replace(/([٠-٩]+)−(?=\s|$)/g, '<bdi dir="rtl" class="neg"><sup>−</sup>$1</bdi>')
+    .replace(/([٠-٩]+)،([٠-٩]+)/g, '<span class="dec"><span>$1</span>\u201A<span>$2</span></span>');
 }
-function add(e){const r=cv.getBoundingClientRect();cur.push([+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.width).toFixed(4),Math.max(0,Math.round(e.timeStamp-t0)),+(e.pressure||0).toFixed(2)])}
-cv.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='pen')penSeen=true;
-  if(e.pointerType==='touch'&&penSeen&&$('#palm').checked)return;
-  if(e.button>0)return;e.preventDefault();
-  try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  if(!strokes.length)t0=e.timeStamp;devType=e.pointerType||devType;cur=[];add(e);draw();
-});
-cv.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];(ev.length?ev:[e]).forEach(add);draw()});
-function end(){if(cur&&cur.length)strokes.push(cur);cur=null;draw()}
-cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.addEventListener('lostpointercapture',end);
-cv.addEventListener('contextmenu',e=>e.preventDefault());
 
-// ---- UI ----
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1600)}
-function select(i){idx=i;strokes=[];cur=null;render();draw();pulse()}
-function pulse(){const e=$('#tsym');e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');clearTimeout(pulse.h);pulse.h=setTimeout(()=>e.classList.remove('pop'),700)}
-let gcounts=null,gTotal=0,gWriters=0;
-const cnt=s=>gcounts?(gcounts[s]||0):(counts[s]||0);
-function showAll(){const e=document.getElementById('all');if(gcounts){e.style.display='';e.textContent='مجموع الجميع: '+ad(gTotal)+' عينة من '+ad(gWriters)+' كاتب'}}
-const gc=x=>gcounts?(gcounts['TXT:'+x]||0):0;
-function ranked(){return SENT.filter(x=>!tdone[x]&&x!==sentNow).map(x=>[x,gc(x)+Math.random()*.9]).sort((a,b)=>a[1]-b[1]).map(a=>a[0])}
-function nextSent(){const r=ranked();return r.length?r[0]:SENT[Math.floor(Math.random()*SENT.length)]}
-let scat=lsGet('scat','');
-function renderTxt(){
-  if(!sentNow)sentNow=nextSent();
-  $('#tsym').textContent=sentNow;$('#tname').textContent='اكتب هذه الجملة بخطك العادي — جمل عربية';
-  const nd=Object.keys(tdone).length;$('#pbar').style.width=Math.min(100,nd/SENT.length*100)+'%';$('#pcount').textContent='كتبتَ '+ad(nd)+' جملة'+(gSent?' — مجموع الجميع '+ad(gSent):'');
-  $('#hint').textContent='اكتب الجملة بخطك الطبيعي كما تكتب على السبورة أو في الدفتر، كلمةً بعد كلمة. إن لم تتسع في سطر واحد فأكملها في سطر ثانٍ تحته. لا تحاول تحسين خطك.';
-  const box=$('#groups');box.textContent='';const h=document.createElement('h2');h.textContent='جمل للكتابة ('+ad(SENT.length)+' جملة — اختر أي جملة)';box.appendChild(h);
-  const own=document.createElement('div');own.className='own';own.innerHTML='<input id="ownIn" placeholder="أو اكتب هنا جملة من عندك ثم اضغط «استعمل»"><button type="button" id="ownGo">استعمل</button>';box.appendChild(own);
-  own.querySelector('#ownGo').onclick=()=>{const v=own.querySelector('#ownIn').value.trim().replace(/\s+/g,' ');if(v.length<3||v.length>120){toast('اكتب جملة قصيرة مفهومة');return}sentNow=v;strokes=[];cur=null;render();draw();window.scrollTo({top:0,behavior:'smooth'})};
-  const sel=document.createElement('select');sel.style.margin='4px 0 8px';sel.innerHTML='<option value="">المقترحة لك (الأقل كتابة)</option>'+CATS.map(c=>'<option'+(c===scat?' selected':'')+'>'+c+'</option>').join('');sel.onchange=()=>{scat=sel.value;lsSet('scat',scat);render()};box.appendChild(sel);
-  const l=document.createElement('div');l.className='slist';
-  const items=scat?SENT.filter(x=>SCAT[x]===scat):[sentNow].concat(ranked().slice(0,24));
-  items.forEach(x=>{const c=document.createElement('div');c.className='sl'+(x===sentNow?' cur':'')+(tdone[x]?' done':'');c.textContent=x;c.onclick=()=>{sentNow=x;strokes=[];cur=null;render();draw();window.scrollTo({top:0,behavior:'smooth'})};l.appendChild(c)});
-  box.appendChild(l);$('#total').textContent=ad(today)+' عينة اليوم';
-}
-function setMode(m){mode=m;lsSet('mode',m);document.body.classList.toggle('txt',m==='txt');$('#mSym').classList.toggle('on',m!=='txt');$('#mTxt').classList.toggle('on',m==='txt');strokes=[];cur=null;if(m!=='txt')$('#hint').textContent=HINT0;render();fit()}
-function render(){
-  if(mode==='txt')return renderTxt();
-  const it=ALL[idx],n=cnt(it.s);
-  $('#tsym').textContent=it.s;$('#tname').textContent='اكتب هذا الرمز ← '+(NAMES[it.s]||(/[٠-٩]/.test(it.s)?'رقم':'حرف'))+' — '+GROUPS[it.gi].n;
-  $('#pbar').style.width=Math.min(100,n/GOAL*100)+'%';$('#pcount').textContent=ad(n)+' من '+ad(GOAL);
-  const box=$('#groups');box.textContent='';
-  GROUPS.forEach((g,gi)=>{const h=document.createElement('h2');h.textContent=g.n;box.appendChild(h);const gr=document.createElement('div');gr.className='grid';
-    g.i.forEach(s=>{const k=ALL.findIndex(x=>x.s===s);const c=document.createElement('div');c.className='cell'+(k===idx?' cur':'')+(cnt(s)>=GOAL?' done':'');c.textContent=s;const sm=document.createElement('small');sm.textContent=ad(cnt(s));c.appendChild(sm);c.onclick=()=>select(k);gr.appendChild(c)});box.appendChild(gr)});
-  $('#total').textContent=ad(today)+' عينة اليوم';
-}
-const TG=[80,60,80,40,25],HARD='ا١٠ظطنعخ';
-function nextIdx(){let best=-1,bs=1e9;for(let k=1;k<=ALL.length;k++){const j=(idx+k)%ALL.length,s=ALL[j].s,T=HARD.includes(s)?120:TG[ALL[j].gi];if(cnt(s)>=T)continue;const sc=cnt(s)/T+0.15*(counts[s]||0);if(sc<bs-1e-9){bs=sc;best=j}}return best<0?(idx+1)%ALL.length:best}
-$('#clr').onclick=()=>{strokes=[];cur=null;draw()};
-$('#undo').onclick=()=>{strokes.pop();draw()};
-$('#skip').onclick=()=>{if(mode==='txt'){sentNow=nextSent();strokes=[];cur=null;render();draw();return}select((idx+1)%ALL.length)};
-$('#save').onclick=()=>{
-  if(mode==='txt'){
-    if(!strokes.length){toast('اكتب الجملة أولاً');return}
-    let st=strokes.map(a=>a.map(p=>[+p[0].toFixed(3),+p[1].toFixed(3),p[2]]));
-    while(JSON.stringify(st).length>40000)st=st.map(a=>a.length>4?a.filter((p,i)=>i%2===0||i===a.length-1):a);
-    const R1=cv.getBoundingClientRect();
-    const smp={sym:'TXT:'+sentNow,kind:'text',text:sentNow,writer,role:$('#role').value,hand:$('#hand').value,dev:devType||'unknown',pen:penSeen,cssPx:Math.round(R1.width),cssH:Math.round(R1.height),ts:Date.now(),strokes:st};
-    smp.id=writer+'-t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-    tq.push(smp);lsSet('tqueue',tq);tdone[sentNow]=1;lsSet('tdone',tdone);today++;gSent&&gSent++;
-    flush();flushT();sentNow=nextSent();strokes=[];cur=null;render();draw();toast('تم الحفظ ✓ — الجملة التالية');return;
-  }
-  if(!strokes.length){toast('اكتب الرمز أولاً');return}
-  const it=ALL[idx];
-  const sample={sym:it.s,writer,role:$('#role').value,hand:$('#hand').value,dev:devType||'unknown',pen:penSeen,cssPx:Math.round(cv.getBoundingClientRect().width),ts:Date.now(),strokes};
-  sample.id=writer+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  queue.push(sample);counts[it.s]=(counts[it.s]||0)+1;if(gcounts){gcounts[it.s]=(gcounts[it.s]||0)+1;gTotal++}today++;lsSet('cnt',counts);lsSet('queue',queue);
-  flush();idx=nextIdx();strokes=[];cur=null;render();draw();pulse();toast('تم الحفظ ✓ — الرمز التالي: '+ALL[idx].s);
-};
-$('#copy').onclick=async()=>{const t=JSON.stringify(queue.concat(tq,lsGet('tfail',[])));try{await navigator.clipboard.writeText(t);toast('نُسخت '+ad(queue.length+tq.length+lsGet('tfail',[]).length)+' عينة')}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='width:100%;height:90px;margin-top:8px';$('#copy').parentNode.appendChild(ta);ta.select();toast('انسخ النص يدوياً')}};
-
-// ---- send to the collection endpoint (Google Apps Script -> Google Sheet) ----
-const ENDPOINT='https://api.arabmathlab.com/',ENDPOINT_OLD='https://script.google.com/macros/s/AKfycbwc3Ybq4xvppoHpAPz-yhQEkPY7gdM1G09Ieb2RiV6-tdnLIrC0Z5o63a_AfTwVm1HiwQ/exec';
-const KEY='mt-7Qx9-hw2026';
-let busy=false;
-function status(){const s=$('#sync'),n=queue.length+tq.length;s.textContent=n?('بانتظار الإرسال: '+ad(n)):'كل العينات أُرسلت';s.className='badge'+(n?' warn':'')}
-async function send1(s){const body=JSON.stringify(Object.assign({key:KEY},s));try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,signal:ac.signal});clearTimeout(tm);const j=await r.json();return !!(j&&j.ok)}catch(e1){try{await fetch(ENDPOINT_OLD,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});return true}catch(e2){return false}}}
-let tbusy=false;
-async function flushT(){if(tbusy||!tq.length)return;tbusy=true;try{while(tq.length){const s=tq[0];if(await send1(s)){tq.shift();lsSet('tqueue',tq);status();continue}s.tries=(s.tries||0)+1;if(s.tries>=6){tq.shift();const f=lsGet('tfail',[]);f.push(s);lsSet('tfail',f)}lsSet('tqueue',tq);break}}finally{tbusy=false;status()}}
+const $ = id => document.getElementById(id);
+const ad = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+function lsGet(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e){ return d; } }
+function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e){} }
+let writer = lsGet('wid', null); if (!writer){ writer = Math.random().toString(36).slice(2, 8); lsSet('wid', writer); }
+$('wid').textContent = writer;
+$('newWriter').onclick = () => { if (!confirm('هل سيكتب الآن شخص آخر على هذا الجهاز؟ سيبدأ برمز كاتب جديد.')) return;
+  writer = Math.random().toString(36).slice(2, 8); lsSet('wid', writer); lsSet('lines-done', []); $('wid').textContent = writer; };
+const cv = $('cv'), ctx = cv.getContext('2d');
+let strokes = [], cur = null, W = 1, H = 1, penSeen = false, devType = '', t0 = 0, ITEMS = [], ti = -1, runId = '', n = 0;
+let q = lsGet('xqueue', []), sending = false;
+const isTxt = t => POOL.includes(t);
+function size(){ const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); draw(); }
+function draw(){ ctx.clearRect(0, 0, W, H); ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#16202b';
+  for (const s of strokes){ ctx.beginPath(); s.forEach((p, i) => { const x = p[0] * W, y = p[1] * W; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    if (s.length === 1) ctx.arc(s[0][0] * W, s[0][1] * W, 1.6, 0, 7); ctx.stroke(); } }
+function pt(e){ const r = cv.getBoundingClientRect(); return [+((e.clientX - r.left) / W).toFixed(4), +((e.clientY - r.top) / W).toFixed(4), Math.max(0, Math.round(e.timeStamp - t0))]; }
+const palmOff = e => $('palm').checked && penSeen && e.pointerType === 'touch';
+cv.addEventListener('pointerdown', e => { if (e.pointerType === 'pen') penSeen = true; if (palmOff(e)) return; e.preventDefault(); devType = e.pointerType || devType;
+  cv.setPointerCapture(e.pointerId); if (!strokes.length) t0 = e.timeStamp; cur = [pt(e)]; strokes.push(cur); draw(); });
+cv.addEventListener('pointermove', e => { if (!cur || palmOff(e)) return; e.preventDefault(); const ce = e.getCoalescedEvents ? e.getCoalescedEvents() : [], ev = ce.length ? ce : [e]; for (const c of ev) cur.push(pt(c)); draw(); });
+const up = () => { cur = null; };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+$('undo').onclick = () => { strokes.pop(); draw(); };
+$('clear').onclick = () => { strokes = []; draw(); };
 async function flush(){
-  status();if(busy)return;if(!queue.length){flushT();return}busy=true;
-  try{
-    while(queue.length){
-      const s=queue[0];
-      const body=JSON.stringify(Object.assign({key:KEY},s));let ok=false;
-      try{
-        const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
-        const j=await r.json();ok=!!(j&&j.ok);
-      }catch(e1){
-        try{await fetch(ENDPOINT_OLD,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});ok=true}catch(e2){ok=false}
-      }
-      if(!ok)throw new Error('send failed');
-      queue.shift();lsSet('queue',queue);status();
-    }
-  }catch(e){toast('تعذّر الإرسال الآن، العينات محفوظة على جهازك وستُرسل لاحقاً')}
-  busy=false;status();flushT();
+  if (sending || !q.length) return; sending = true;
+  try { while (q.length){ const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 12000);
+      const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ key: KEY }, q[0])), signal: ac.signal });
+      clearTimeout(tm); const j = await r.json(); if (!(j && j.ok)) break; q.shift(); lsSet('xqueue', q); } }
+  catch (e){}
+  sending = false;
 }
-window.addEventListener('online',flush);
-setInterval(flush,4000);
-flush();
-window.addEventListener('resize',fit);
-// ---- global progress (all writers) ----
-async function loadStats(){try{const r=await fetch(ENDPOINT+'?stats=1');const j=await r.json();if(j&&j.ok){gcounts=j.perSym||{};gTotal=j.total||0;gSent=Object.keys(gcounts).filter(k=>k.indexOf('TXT:')===0).reduce((a,k)=>a+gcounts[k],0);gWriters=j.writers||0;if(!loadStats.f&&!today&&!strokes.length&&mode!=='txt')idx=nextIdx();loadStats.f=true;showAll();render()}}catch(e){}}
-loadStats();setInterval(loadStats,120000);
-// ---- guided tour ----
-const STEPS=[
- {el:()=>[$('#tsym')],h:'الرمز المطلوب',t:'انظر أولاً إلى الرمز الذي يشير إليه السهم. هو الرمز الذي ستكتبه الآن، والصفحة هي التي تختاره وليس أنت. ويتغير بعد كل حفظ، فتأكد منه قبل كل كتابة.'},
- {el:()=>[$('#cv')],h:'مكان الكتابة',t:'اكتب الرمز الذي رأيته وحده هنا، بإصبعك أو بالقلم أو بالفأرة، بحجم طبيعي في الوسط وبطريقتك المعتادة. لا تكتب كلمات ولا معادلات كاملة.'},
- {el:()=>[$('#save')],h:'الحفظ',t:'عندما ينتهي رسمك اضغط «حفظ والتالي». يُحفظ ما كتبته ويظهر الرمز التالي، فانظر إليه قبل أن تكتب من جديد.'},
- {el:()=>[$('#undo'),$('#clr')],h:'إن أخطأت',t:'«تراجع عن آخر خط» يمسح آخر خط فقط، و«مسح» يمسح كل ما في المربع. استخدمهما قبل الحفظ. وتستطيع اختيار رمز آخر بعينه من القوائم أسفل الصفحة.'}
-];
-let si=0,touring=false;
-const tip=$('#tip'),spot=$('#spot'),blk=$('#tourblock');
-function rectOf(els){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;els.forEach(e=>{const r=e.getBoundingClientRect();x0=Math.min(x0,r.left);y0=Math.min(y0,r.top);x1=Math.max(x1,r.right);y1=Math.max(y1,r.bottom)});return {x0,y0,x1,y1}}
-function place(){
-  if(!touring)return;
-  const r=rectOf(STEPS[si].el()),pad=6,vw=window.innerWidth,vh=window.innerHeight;
-  spot.style.left=(r.x0-pad)+'px';spot.style.top=(r.y0-pad)+'px';spot.style.width=(r.x1-r.x0+2*pad)+'px';spot.style.height=(r.y1-r.y0+2*pad)+'px';
-  const w=tip.offsetWidth,h=tip.offsetHeight;
-  const ar=si===0?34:0,arw=$('#arrow');if(ar){arw.style.display='block';arw.style.left=((r.x0+r.x1)/2-12)+'px';arw.style.top=(r.y1+pad+2)+'px'}else arw.style.display='none';spot.classList.toggle('glow',si===0);let top=r.y1+pad+12+ar;if(top+h>vh-8){top=r.y0-pad-12-h;if(top<8)top=Math.max(8,vh-h-8)}
-  let left=(r.x0+r.x1)/2-w/2;left=Math.max(8,Math.min(vw-w-8,left));
-  tip.style.top=top+'px';tip.style.left=left+'px';
+setInterval(flush, 5000); window.addEventListener('online', flush);
+function showTask(){ $('startRow').hidden = true; $('report').hidden = true; $('taskRow').hidden = false; $('barw').hidden = false;
+  $('prog').textContent = ad(ti + 1) + ' من ' + ad(ITEMS.length); $('bar').style.width = (ti / ITEMS.length * 100) + '%';
+  const tx = isTxt(ITEMS[ti]); $('target').style.fontSize = tx ? '26px' : ''; showEq($('target'), ITEMS[ti]); strokes = []; draw(); }
+function record(skipped){
+  if (skipped || !strokes.length) return;
+  const R = cv.getBoundingClientRect(), tx = isTxt(ITEMS[ti]);
+  let st = strokes.map(a => a.map(p => [+p[0].toFixed(3), +p[1].toFixed(3), p[2]]));
+  while (JSON.stringify(st).length > 40000) st = st.map(a => a.length > 4 ? a.filter((p, i) => i % 2 === 0 || i === a.length - 1) : a);
+  const base = { text: ITEMS[ti], run: runId, writer, role: 'teacher', hand: $('hand').value, dev: devType || 'unknown', pen: penSeen,
+    cssPx: Math.round(R.width), cssH: Math.round(R.height), ts: Date.now(), strokes: st,
+    id: writer + (tx ? '-t' : '-x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) };
+  q.push(tx ? Object.assign({ sym: 'TXT:' + ITEMS[ti], kind: 'text' }, base)
+            : Object.assign({ sym: 'EXP:' + ITEMS[ti], kind: 'expr', pred: '', fixed: '', model: 'none' }, base));
+  lsSet('xqueue', q); n++; if (tx){ const d = lsGet('lines-done', []); d.push(ITEMS[ti]); lsSet('lines-done', d); } flush();
 }
-function showStep(i){
-  si=i;const st=STEPS[i];
-  $('#tn').textContent='الخطوة '+ad(i+1)+' من '+ad(STEPS.length);$('#th').textContent=st.h;$('#tp').textContent=st.t;
-  $('#tprev').style.visibility=i?'visible':'hidden';
-  const last=i===STEPS.length-1;$('#tnext').textContent=last?'ابدأ الكتابة':'التالي';$('#tnl').style.display=last?'flex':'none';
-  try{st.el()[0].scrollIntoView({block:'center'})}catch(e){}
-  requestAnimationFrame(()=>{place();setTimeout(place,120)});
+function advance(skipped){ record(skipped); ti++; if (ti < ITEMS.length) showTask(); else finish(); }
+function finish(){
+  $('taskRow').hidden = true; $('bar').style.width = '100%'; const rep = $('report'); rep.textContent = '';
+  const h = document.createElement('div'); h.className = 'big'; h.innerHTML = '<b>شكرًا لك، جزاك الله خيرًا.</b> ';
+  h.append('حُفظت ' + ad(n) + ' عينة من خطك. لا تغلق الصفحة لحظات حتى تكتمل الإرسال.'); rep.appendChild(h);
+  const b = document.createElement('button'); b.className = 'pri'; b.style.marginTop = '10px'; b.textContent = 'جلسة أخرى (جمل جديدة)'; b.onclick = start; rep.appendChild(b); rep.hidden = false; }
+function start(){
+  const done = new Set(lsGet('lines-done', [])); let pool = POOL.filter(s => !done.has(s)); if (pool.length < 4){ lsSet('lines-done', []); pool = POOL.slice(); }
+  for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  ITEMS = TESTS.concat(pool.slice(0, 4)); n = 0; ti = 0; runId = writer + '-' + Date.now().toString(36); showTask(); }
+$('start').onclick = start; $('next').onclick = () => advance(false); $('skip').onclick = () => advance(true);
+window.addEventListener('resize', size); size(); flush();
 }
-function startTour(){touring=true;blk.style.display='block';spot.style.display='block';tip.style.display='block';showStep(0)}
-function endTour(){
-  touring=false;$('#arrow').style.display='none';blk.style.display='none';spot.style.display='none';tip.style.display='none';
-  if($('#gnever').checked)lsSet('guideSeen',true);else lsSet('guideSeen',false);
-  try{window.scrollTo(0,0)}catch(e){}
-}
-$('#tnext').onclick=()=>{if(si<STEPS.length-1)showStep(si+1);else endTour()};
-$('#tprev').onclick=()=>{if(si>0)showStep(si-1)};
-$('#tskip').onclick=endTour;
-$('#help').onclick=startTour;
-window.addEventListener('resize',place);window.addEventListener('scroll',place,true);
-if(!lsGet('guideSeen',false))setTimeout(startTour,350);
-$('#mSym').onclick=()=>setMode('sym');$('#mTxt').onclick=()=>setMode('txt');
-if(mode==='txt'){document.body.classList.add('txt');$('#mSym').classList.remove('on');$('#mTxt').classList.add('on')}
-render();fit();status();flushT();
-})();
 </script>
 </body>
 </html>
