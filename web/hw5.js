@@ -42,6 +42,8 @@
             const pa = a.map(c => c.ch).join(''), pb = b.map(c => c.ch).join('');
             if (pb.length > pa.length && pb.startsWith(pa)) { const extra = b.slice(a.length); const before = toks.length; push(extra); supItems = items.splice(items.length - extra.length, extra.length); } }
           if (!supItems) { supItems = []; for (const n of p.sup) supItems.push(...(await readSeq(n, st, toks, noInline)).items); }
+          // علامة الدرجة ° والشرطة ′ مرتفعتان بطبيعتهما: ليستا أساً، تبقيان رمزين عاديين بعد العدد
+          if (supItems.length && supItems.every(k => k.t === 'sym' && '°′'.includes(toks[k.i].ch))) { items.push(...supItems); continue; }
           const base = items.pop() || { t: 'seq', items: [] };
           items.push({ t: 'sup', base, sup: { t: 'seq', items: supItems } }); }
         else { const n = p.node;
